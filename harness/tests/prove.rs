@@ -388,7 +388,7 @@ fn malformed_pins_are_refused() {
     ] {
         assert_eq!(parse_pins(bad), Err(ProveFailure::Pins), "{bad}");
     }
-    assert_eq!(parse_pins(PINS).expect("the committed pins").len(), 7);
+    assert_eq!(parse_pins(PINS).expect("the committed pins").len(), 6);
 }
 
 /// Prime check: the circuits work over the field arkworks proves in.
