@@ -18,7 +18,7 @@ use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 
 const RULES_HASH: &str =
-    "238361624552291268108735165145349042217483713647646226581442822734277386064";
+    "441960032446331459576777982625430212030566654976186922680492991047652603289";
 
 fn env_path(name: &str) -> PathBuf {
     PathBuf::from(
@@ -41,7 +41,7 @@ fn facts() -> JobFacts {
         job_id: Bytes32([0xd8; 32]),
         workload_identity: Bytes32([0xf6; 32]),
         family: "tabular".to_owned(),
-        rules_version: "0.13.0-rc".to_owned(),
+        rules_version: "v13.0".to_owned(),
         token_id: "7".to_owned(),
         dataset: "0123456789abcdef0123456789abcdef".to_owned(),
         manifest_cid: "QmManifest".to_owned(),
@@ -408,7 +408,7 @@ fn dispute_facts() -> DisputeFacts {
         dispute_id: "41".to_owned(),
         workload_identity: Bytes32([0xf6; 32]),
         family: "tabular".to_owned(),
-        rules_version: "0.13.0-rc".to_owned(),
+        rules_version: "v13.0".to_owned(),
         token_id: "7".to_owned(),
         dataset: "0123456789abcdef0123456789abcdef".to_owned(),
         buyer: "0x1234567890abcdef1234567890abcdef12345678".to_owned(),
