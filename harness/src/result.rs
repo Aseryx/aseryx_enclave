@@ -12,7 +12,7 @@ use serde_json::{Map, Value, json};
 const RESULT_VERSION: u64 = 2;
 /// How the engine ran: linked into the workload as a native library.
 const ENGINE_KIND: &str = "native";
-const COUNT_NAMES: [&str; 12] = [
+const COUNT_NAMES: [&str; 14] = [
     "total_records",
     "structure_defects",
     "rows",
@@ -20,13 +20,15 @@ const COUNT_NAMES: [&str; 12] = [
     "data_columns",
     "duplicates",
     "effective_rows",
+    "completeness_columns",
     "defects_a",
     "worst_blanks_a",
     "worst_junk_a",
     "has_label_a",
     "conflicts_a",
+    "honest_a",
 ];
-const APPRAISAL_SIGNALS: usize = 12;
+const APPRAISAL_SIGNALS: usize = 13;
 const THRESHOLD_SIGNALS: usize = 7;
 
 /// Why a result could not be built.
@@ -130,7 +132,7 @@ fn field_of(hash: &Bytes32) -> String {
 /// # Errors
 ///
 /// [`ResultError`] if the engine output lacks what the result needs, if the engine hashed other bytes than the
-/// registry's, or if the proof's public signals are not the circuit's twelve.
+/// registry's, or if the proof's public signals are not the circuit's thirteen.
 pub fn appraisal_result(
     facts: &JobFacts,
     rules_hash: &str,
