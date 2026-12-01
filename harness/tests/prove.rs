@@ -516,12 +516,12 @@ fn inputs_that_do_not_match_the_circuit_are_refused() {
     }
 }
 
-/// The verification key hash of each production circuit row (`public.circuit.verification_key_hash`, read 2026-11-24).
+/// The verification key hash of each production circuit row (`public.circuit.verification_key_hash`, read 2026-12-01).
 /// The API hashes the raw bytes of `verification_key.json` with SHA-256, as the pins do.
 const PRODUCTION_ROWS: [(&str, &str); 6] = [
     (
-        "tabular_appraisal_r7",
-        "986426016d94b3e7a28f274b0c8ffa5e432bee4bd5637b6b51ffbf705418085d",
+        "tabular_appraisal_r8",
+        "3430a45238b2c8eb3d2afa4fadfe24cb51c11c9f6c8d378fa4e063b0a8cda06d",
     ),
     (
         "threshold_r2_c1",

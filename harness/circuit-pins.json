@@ -1,8 +1,8 @@
 {
-  "tabular_appraisal_r7": {
-    "wasm": "7b8a174b94a8688593d08dd536891773d6389dd393f2365a7537955d8286234d",
-    "zkey": "e6637a7db25e36cfdca61e832408c73dbb7c68dedfedeb497a95c6e666ec7b20",
-    "verificationKey": "986426016d94b3e7a28f274b0c8ffa5e432bee4bd5637b6b51ffbf705418085d"
+  "tabular_appraisal_r8": {
+    "wasm": "b4f45aeef1840da1842c3eea4db2bffbfa780346aff28bd257526709bdda0cd5",
+    "zkey": "06ec6b98169a52f8ce0f33d9b463c81a357fcc6ac06455f4c554038328e992ed",
+    "verificationKey": "3430a45238b2c8eb3d2afa4fadfe24cb51c11c9f6c8d378fa4e063b0a8cda06d"
   },
   "threshold_r2_c1": {
     "wasm": "9a4ba24fed9011eac0c6a339c1a07ed8b36ab0c539a8e04cccca3e4c8b12a75e",
