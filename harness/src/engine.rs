@@ -233,6 +233,28 @@ impl NativeEngine {
         Ok(self.run(Inner::Appraisal(appraisal)))
     }
 
+    /// Starts an appraisal of one file that also takes the layer 2 measures: the engine reads the file once more
+    /// after pass 2 and its result gains a `fitness` object. `label` names the column to measure, or none for the
+    /// label the engine detects; `sample_key` is the key the row sample is taken under.
+    ///
+    /// # Errors
+    ///
+    /// [`EngineError::Module`] if the engine refuses an argument, including a label that is not a column.
+    pub fn appraisal_with_fitness(
+        &self,
+        file: &str,
+        format: &str,
+        salt: Option<&str>,
+        manifest_id: Option<&str>,
+        label: Option<&str>,
+        sample_key: u64,
+    ) -> Result<Run, EngineError> {
+        let mut appraisal = native::Appraisal::new(file, format, salt, manifest_id)?;
+        appraisal.set_pass_two_budget(self.limits.pass_two_budget_bytes)?;
+        appraisal.enable_fitness(label, sample_key)?;
+        Ok(self.run(Inner::Appraisal(appraisal)))
+    }
+
     /// The revision of the threshold circuits this engine builds, which names them `threshold_r<revision>_c<conditions>`.
     #[must_use]
     pub fn threshold_circuit_revision(&self) -> u32 {
