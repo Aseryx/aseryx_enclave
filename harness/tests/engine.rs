@@ -13,7 +13,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 const RULES_HASH: &str =
-    "196377069280065456317493222910811677995390882464815658788936813714641954860";
+    "238361624552291268108735165145349042217483713647646226581442822734277386064";
 const WATCHDOG_CHILD: &str = "ENCLAVE_TEST_WATCHDOG_CHILD";
 
 fn env_path(name: &str) -> PathBuf {
@@ -90,7 +90,7 @@ fn the_engine_reports_the_pinned_rules() {
             info.rules_version.as_str(),
             info.rules_hash.as_str()
         ),
-        ("0.17.0", "tabular", "tabular_v12", "v12.0", RULES_HASH)
+        ("0.17.0", "tabular", "tabular_v13", "0.13.0-rc", RULES_HASH)
     );
 }
 
