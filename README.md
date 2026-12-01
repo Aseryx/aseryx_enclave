@@ -39,7 +39,7 @@ could be reached, and 2 that the workload could not start.
 
 | Kind | What it computes |
 |---|---|
-| Appraisal | The tabular_v12 Score, data label and hashes of the dataset, and the Groth16 proof |
+| Appraisal | The tabular_v13 Score, data label and hashes of the dataset, and the Groth16 proof |
 | Threshold | One answer per check, over the dataset and its label, which the owner reviews and approves before it is released |
 | Dispute | The buyer's evidence, encrypted in the buyer's browser under a fresh key, is checked in the container: the file against the consent's evidence hash and the label against the licence's label hash (`evidence_mismatch` and `label_mismatch_evidence` otherwise), then a label check or a threshold count (`harness/src/job/dispute.rs`). The workload signs what the engine found and the API decides |
 

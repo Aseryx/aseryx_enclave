@@ -350,7 +350,7 @@ impl Prover for Proves<'_> {
         let count = if circuit.starts_with("threshold") {
             7
         } else {
-            12
+            13
         };
         Ok(Proof {
             text: r#"{"protocol":"groth16"}"#.to_owned(),
@@ -362,7 +362,7 @@ impl Prover for Proves<'_> {
 fn appraisal_consent(world: &World) -> Value {
     json!({
         "tokenId": "7", "dataset": DATASET, "manifestCid": MANIFEST_CID, "plaintextHash": world.record.plaintext_hash.to_string(),
-        "family": "tabular", "rulesVersion": "v12.0", "workloadIdentity": WORKLOAD, "jobId": JOB,
+        "family": "tabular", "rulesVersion": "0.13.0-rc", "workloadIdentity": WORKLOAD, "jobId": JOB,
         "minBootloaderSvn": 10, "minTeeSvn": 0, "minSnpSvn": 23, "minMicrocodeSvn": 84, "expiresAt": "1795556000",
     })
 }
@@ -474,7 +474,7 @@ fn run(
         domain: domain(),
         memory_gb: 4,
         parallel_fetches: 3,
-        appraisal_circuit: "tabular_appraisal_r7",
+        appraisal_circuit: "tabular_appraisal_r8",
         metrics: &metrics,
     };
     let outcome = run_job(&services);
@@ -546,12 +546,12 @@ fn an_appraisal_job_posts_a_signed_result() {
             result["kind"].as_str(),
             result["circuitName"].as_str()
         ),
-        (Some(JOB), Some("appraisal"), Some("tabular_appraisal_r7"))
+        (Some(JOB), Some("appraisal"), Some("tabular_appraisal_r8"))
     );
     assert_eq!(result["plaintextHash"], w.record.plaintext_hash.to_string());
     assert_eq!(
         result["rulesHash"],
-        "196377069280065456317493222910811677995390882464815658788936813714641954860"
+        "238361624552291268108735165145349042217483713647646226581442822734277386064"
     );
     assert!(posted_signature_verifies(body, result));
     let label = open_label(result["encryptedLabel"].as_str().expect("envelope"), &KEY)
@@ -560,7 +560,7 @@ fn an_appraisal_job_posts_a_signed_result() {
         engine().label_hash(&label).expect("hash"),
         result["labelHash"].as_str().expect("label hash")
     );
-    assert_eq!(*w.proved.lock().expect("lock"), ["tabular_appraisal_r7"]);
+    assert_eq!(*w.proved.lock().expect("lock"), ["tabular_appraisal_r8"]);
     let released = w.released.lock().expect("lock").clone();
     assert_eq!(released.len(), 1);
     assert_eq!(
@@ -587,7 +587,7 @@ fn threshold_inputs(w: &World, label_hash: &str, envelope: &str, texts: Vec<Stri
         .collect();
     let consent = json!({
         "tokenId": "7", "dataset": DATASET, "manifestCid": MANIFEST_CID, "plaintextHash": w.record.plaintext_hash.to_string(),
-        "family": "tabular", "rulesVersion": "v12.0", "labelHash": label_hash,
+        "family": "tabular", "rulesVersion": "0.13.0-rc", "labelHash": label_hash,
         "checkHashes": checks.iter().map(|(p, _)| p.hash.to_string()).collect::<Vec<_>>(),
         "workloadIdentity": WORKLOAD, "jobId": JOB,
         "minBootloaderSvn": 10, "minTeeSvn": 0, "minSnpSvn": 23, "minMicrocodeSvn": 84, "expiresAt": "1795556000",

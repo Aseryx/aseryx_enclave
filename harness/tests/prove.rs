@@ -21,7 +21,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
 const PINS: &str = include_str!("../circuit-pins.json");
-const APPRAISAL: &str = "tabular_appraisal_r7";
+const APPRAISAL: &str = "tabular_appraisal_r8";
 const THRESHOLD: &str = "threshold_r2_c1";
 
 fn env_path(name: &str) -> PathBuf {
@@ -222,24 +222,24 @@ fn an_appraisal_proof_verifies_and_carries_the_engines_values() {
     let proof = prover(&src)
         .try_prove(APPRAISAL, &appraisal["witness"].to_string())
         .expect("proof");
-    assert_eq!(proof.public_signals.len(), 12);
+    assert_eq!(proof.public_signals.len(), 13);
     assert!(verifies(APPRAISAL, &proof.text, &proof.public_signals));
     assert_eq!(
         proof.public_signals[0],
         appraisal["quality"]["score"].to_string()
     );
     assert_eq!(
-        proof.public_signals[7],
+        proof.public_signals[8],
         appraisal["hashes"]["plaintext_hash"]
             .as_str()
             .expect("hash")
     );
     assert_eq!(
-        proof.public_signals[8],
+        proof.public_signals[9],
         appraisal["hashes"]["label_hash"].as_str().expect("hash")
     );
     assert_eq!(
-        proof.public_signals[11],
+        proof.public_signals[12],
         appraisal["inputsCommitment"].as_str().expect("commitment")
     );
     let shape: Value = serde_json::from_str(&proof.text).expect("json");
@@ -301,8 +301,8 @@ fn unpinned_circuits_and_files_that_differ_from_their_pin_are_refused() {
     let src = source();
     let witness = appraisal["witness"].to_string();
     assert_eq!(
-        prover(&src).try_prove("tabular_appraisal_r8", &witness),
-        Err(ProveFailure::Unpinned("tabular_appraisal_r8".to_owned()))
+        prover(&src).try_prove("tabular_appraisal_r9", &witness),
+        Err(ProveFailure::Unpinned("tabular_appraisal_r9".to_owned()))
     );
     for field in ["wasm", "zkey", "verificationKey"] {
         let mut pins = parse_pins(PINS).expect("pins");
@@ -388,7 +388,7 @@ fn malformed_pins_are_refused() {
     ] {
         assert_eq!(parse_pins(bad), Err(ProveFailure::Pins), "{bad}");
     }
-    assert_eq!(parse_pins(PINS).expect("the committed pins").len(), 6);
+    assert_eq!(parse_pins(PINS).expect("the committed pins").len(), 7);
 }
 
 /// Prime check: the circuits work over the field arkworks proves in.

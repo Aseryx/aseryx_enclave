@@ -18,7 +18,7 @@ use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 
 const RULES_HASH: &str =
-    "196377069280065456317493222910811677995390882464815658788936813714641954860";
+    "238361624552291268108735165145349042217483713647646226581442822734277386064";
 
 fn env_path(name: &str) -> PathBuf {
     PathBuf::from(
@@ -41,7 +41,7 @@ fn facts() -> JobFacts {
         job_id: Bytes32([0xd8; 32]),
         workload_identity: Bytes32([0xf6; 32]),
         family: "tabular".to_owned(),
-        rules_version: "v12.0".to_owned(),
+        rules_version: "0.13.0-rc".to_owned(),
         token_id: "7".to_owned(),
         dataset: "0123456789abcdef0123456789abcdef".to_owned(),
         manifest_cid: "QmManifest".to_owned(),
@@ -101,8 +101,8 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
         &facts(),
         RULES_HASH,
         &engine,
-        "tabular_appraisal_r7",
-        &proof(12),
+        "tabular_appraisal_r8",
+        &proof(13),
         &envelope,
     )
     .expect("result");
@@ -160,11 +160,13 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
             "data_columns",
             "duplicates",
             "effective_rows",
+            "completeness_columns",
             "defects_a",
             "worst_blanks_a",
             "worst_junk_a",
             "has_label_a",
-            "conflicts_a"
+            "conflicts_a",
+            "honest_a"
         ]
     );
     assert_eq!(counts["total_records"], 300);
@@ -182,13 +184,13 @@ fn the_wrong_plaintext_or_signals_are_refused() {
     let mut other = facts();
     other.plaintext_hash = Bytes32([0x11; 32]);
     assert_eq!(
-        appraisal_result(&other, RULES_HASH, &engine, "c", &proof(12), "e"),
+        appraisal_result(&other, RULES_HASH, &engine, "c", &proof(13), "e"),
         Err(ResultError::PlaintextHash)
     );
-    for signals in [0usize, 7, 11, 13] {
+    for signals in [0usize, 7, 12, 14] {
         assert_eq!(
             appraisal_result(&facts(), RULES_HASH, &engine, "c", &proof(signals), "e"),
-            Err(ResultError::Signals(signals, 12))
+            Err(ResultError::Signals(signals, 13))
         );
     }
 }
@@ -212,7 +214,7 @@ fn engine_output_without_what_the_result_needs_is_refused() {
             RULES_HASH,
             &changed.to_string(),
             "c",
-            &proof(12),
+            &proof(13),
             "e",
         );
         assert!(
@@ -221,7 +223,7 @@ fn engine_output_without_what_the_result_needs_is_refused() {
         );
     }
     assert!(matches!(
-        appraisal_result(&facts(), RULES_HASH, "not json", "c", &proof(12), "e"),
+        appraisal_result(&facts(), RULES_HASH, "not json", "c", &proof(13), "e"),
         Err(ResultError::Engine("JSON"))
     ));
 }
@@ -406,7 +408,7 @@ fn dispute_facts() -> DisputeFacts {
         dispute_id: "41".to_owned(),
         workload_identity: Bytes32([0xf6; 32]),
         family: "tabular".to_owned(),
-        rules_version: "v12.0".to_owned(),
+        rules_version: "0.13.0-rc".to_owned(),
         token_id: "7".to_owned(),
         dataset: "0123456789abcdef0123456789abcdef".to_owned(),
         buyer: "0x1234567890abcdef1234567890abcdef12345678".to_owned(),
