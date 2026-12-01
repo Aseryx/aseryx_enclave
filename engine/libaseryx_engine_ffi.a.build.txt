@@ -1,5 +1,5 @@
-library: libaseryx_engine_ffi-0.17.0-x86_64-unknown-linux-gnu.a
-sha256: 0b9c9196e2a6fc73f64032cf39ffd7fa7d55f4e46b7554128216b62d81493d54
+library: libaseryx_engine_ffi-0.18.0-x86_64-unknown-linux-gnu.a
+sha256: 42e377bf81579c5e765d185134cbc4fbf7a96d6e01cc6df399252cb63b1191df
 image: ubuntu24 20261122.23.1
 strip: GNU strip (GNU Binutils for Ubuntu) 2.42
 ar: GNU ar (GNU Binutils for Ubuntu) 2.42

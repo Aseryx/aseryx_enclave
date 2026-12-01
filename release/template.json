@@ -66,7 +66,7 @@
                 },
                 {
                   "name": "ENCLAVE_ENGINE_SHA256",
-                  "value": "0x0b9c9196e2a6fc73f64032cf39ffd7fa7d55f4e46b7554128216b62d81493d54"
+                  "value": "0x42e377bf81579c5e765d185134cbc4fbf7a96d6e01cc6df399252cb63b1191df"
                 },
                 {
                   "name": "ENCLAVE_MEMORY_GB",
