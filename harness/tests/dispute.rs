@@ -158,7 +158,7 @@ fn evidence_of(plain: &[u8], label: &str) -> Delivered {
 fn consent(evidence_hash: &Bytes32) -> Value {
     json!({
         "disputeId": "41", "tokenId": "7", "dataset": DATASET, "buyer": BUYER,
-        "evidenceHash": evidence_hash.to_string(), "family": "tabular", "rulesVersion": "v12.0",
+        "evidenceHash": evidence_hash.to_string(), "family": "tabular", "rulesVersion": "0.13.0-rc",
         "workloadIdentity": WORKLOAD, "jobId": JOB,
         "minBootloaderSvn": 10, "minTeeSvn": 0, "minSnpSvn": 23, "minMicrocodeSvn": 84, "expiresAt": "1795556000",
     })
@@ -350,7 +350,7 @@ fn run_on_disk(
         domain: domain(),
         memory_gb: 4,
         parallel_fetches: 3,
-        appraisal_circuit: "tabular_appraisal_r7",
+        appraisal_circuit: "tabular_appraisal_r8",
         metrics: &metrics,
     };
     let outcome = run_job(&services);
