@@ -39,12 +39,13 @@ could be reached, and 2 that the workload could not start.
 
 | Kind | What it computes |
 |---|---|
-| Appraisal | The tabular_v13 Score, data label and hashes of the dataset, and the Groth16 proof |
+| Appraisal | The tabular_v13 Score, data label and hashes of the dataset, the Groth16 proof, and the layer 2 measures (label signal and consistency) on a sample key the job draws at random |
 | Threshold | One answer per check, over the dataset and its label, which the owner reviews and approves before it is released |
-| Dispute | The buyer's evidence, encrypted in the buyer's browser under a fresh key, is checked in the container: the file against the consent's evidence hash and the label against the licence's label hash (`evidence_mismatch` and `label_mismatch_evidence` otherwise), then a label check or a threshold count (`harness/src/job/dispute.rs`). The workload signs what the engine found and the API decides |
+| Dispute | The buyer's evidence, encrypted in the buyer's browser under a fresh key, is checked in the container: the file against the consent's evidence hash and the label against the licence's label hash (`evidence_mismatch` and `label_mismatch_evidence` otherwise), then a label check or a threshold count (`harness/src/job/dispute.rs`). A label dispute on a label with a stored layer 2 block also reruns the measures on the evidence file under the stored label and sample key. The workload signs what the engine found and the API decides |
 
-The result is version 2: it names the engine as the native library (`engine`, `engineVersion`,
-`engineLibrarySha256`).
+The result is version 3: it names the engine as the native library (`engine`, `engineVersion`,
+`engineLibrarySha256`). An appraisal result carries the layer 2 block as JSON text in `fitness`, and a label
+dispute that reran the measures carries the rerun's block the same way.
 
 ## What an owner consents to
 

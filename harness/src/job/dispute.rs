@@ -4,8 +4,10 @@
 //! to the decrypt action and signed a `DisputeJob` consent. The workload has the action release the evidence key (never
 //! the provider's dataset key), fetches the ciphertext from the signed URLs the API gave it, checks the file against the
 //! consent's evidence hash and the label against the licence's label hash, and runs the engine: a label check for a
-//! label dispute, a threshold count of the disputed check for a threshold dispute. It signs what the engine found; the
-//! API compares that with the licence's proof or answer and decides.
+//! label dispute, a threshold count of the disputed check for a threshold dispute. A label dispute on a label that has
+//! a stored fitness block also reruns the layer 2 measures on the evidence file, on the stored label and sample key, and
+//! the result carries the rerun's block. It signs what the engine found; the API compares that with the licence's proof
+//! or answer and decides.
 
 use super::{Services, read, release_key};
 use crate::check::parse_check;
@@ -16,7 +18,7 @@ use crate::label::open_label;
 use crate::manifest::Manifest;
 use crate::metrics::Stage;
 use crate::pipeline::{PipelineError, run_passes_recorded};
-use crate::result::{DisputeFacts, label_dispute_result, threshold_dispute_result};
+use crate::result::{DisputeFacts, fitness_text, label_dispute_result, threshold_dispute_result};
 use crate::store::{StoreError, UrlChunks, chunk_limit};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -58,6 +60,31 @@ pub struct DisputeCheck {
     pub allowed_failure_permille: u32,
 }
 
+/// The stored layer 2 block's label and sample key, which a label dispute reruns the measures on.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DisputeFitness {
+    /// The column the stored measures were taken on.
+    pub label: String,
+    /// The key the stored row sample was taken under, a 64-bit number as decimal text.
+    pub sample_key: String,
+}
+
+impl DisputeFitness {
+    /// The sample key as a number: decimal digits without a leading zero that fit 64 bits. A stored block always names
+    /// its label, and the engine reads an empty one as "the label it detects", so an empty label is refused too.
+    fn checked_key(&self) -> Result<u64, ErrorCode> {
+        if self.label.is_empty() {
+            return Err(ErrorCode::KeyDenied);
+        }
+        let key: u64 = read(self.sample_key.parse(), ErrorCode::KeyDenied)?;
+        if key.to_string() != self.sample_key {
+            return Err(ErrorCode::KeyDenied);
+        }
+        Ok(key)
+    }
+}
+
 /// What the API's `job` action returns for a dispute.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -87,6 +114,9 @@ pub struct DisputeInputs {
     /// The disputed check, for a threshold dispute.
     #[serde(default)]
     pub check: Option<DisputeCheck>,
+    /// The stored layer 2 block's label and sample key, for a label dispute whose label has one.
+    #[serde(default)]
+    pub fitness: Option<DisputeFitness>,
 }
 
 /// The consent, checked against the claim and the request.
@@ -114,6 +144,7 @@ fn verify_consent(
         || c.buyer != buyer
         || c.family.as_str() != inputs.family
         || has_check != wants_check
+        || (inputs.fitness.is_some() && wants_check)
     {
         return Err(ErrorCode::KeyDenied);
     }
@@ -243,6 +274,37 @@ pub(super) fn run(
     outcome
 }
 
+/// The layer 2 block of the evidence file on the stored label and sample key, as the result carries it.
+fn fitness_rerun(
+    services: &Services<'_>,
+    manifest: &Manifest,
+    stored: &DisputeFitness,
+    key: &[u8; 32],
+    expected: &[u8; 32],
+) -> Result<String, ErrorCode> {
+    let run = read(
+        services.engine.appraisal_with_fitness(
+            &manifest.upload_name,
+            &manifest.file_type,
+            None,
+            None,
+            Some(&stored.label),
+            stored.checked_key()?,
+        ),
+        ErrorCode::AppraiseFailed,
+    )?;
+    let engine = run_passes_recorded(
+        run,
+        manifest,
+        key,
+        services.cache,
+        expected,
+        services.metrics,
+    )
+    .map_err(|e| evidence_code(&e))?;
+    read(fitness_text(&engine), ErrorCode::AppraiseFailed)
+}
+
 fn check_evidence(
     services: &Services<'_>,
     inputs: &DisputeInputs,
@@ -292,8 +354,13 @@ fn check_evidence(
                 services.metrics,
             )
             .map_err(|e| evidence_code(&e))?;
+            let fitness = inputs
+                .fitness
+                .as_ref()
+                .map(|stored| fitness_rerun(services, &manifest, stored, key, &expected))
+                .transpose()?;
             read(
-                label_dispute_result(facts, &engine),
+                label_dispute_result(facts, &engine, fitness.as_deref()),
                 ErrorCode::AppraiseFailed,
             )
         }

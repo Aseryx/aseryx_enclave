@@ -28,7 +28,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 
 mod dispute;
-pub use dispute::{DisputeCheck, DisputeInputs, DisputeType, Evidence};
+pub use dispute::{DisputeCheck, DisputeFitness, DisputeInputs, DisputeType, Evidence};
 
 /// The kinds of job over a dataset this workload runs. A dispute is [`Job::Dispute`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -382,13 +382,17 @@ fn appraise(
 ) -> Result<Vec<Value>, ErrorCode> {
     let mut salt = [0u8; 32];
     read(getrandom::fill(&mut salt), ErrorCode::AppraiseFailed)?;
+    let mut sample_key = [0u8; 8];
+    read(getrandom::fill(&mut sample_key), ErrorCode::AppraiseFailed)?;
     let manifest = &verified.manifest;
     let run: Run = read(
-        services.engine.appraisal(
+        services.engine.appraisal_with_fitness(
             &manifest.upload_name,
             &manifest.file_type,
             Some(&hex::encode(salt)),
             Some(&verified.facts.manifest_cid),
+            None,
+            u64::from_be_bytes(sample_key),
         ),
         ErrorCode::AppraiseFailed,
     )?;

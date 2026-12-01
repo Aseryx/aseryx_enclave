@@ -10,13 +10,14 @@ use aseryx_enclave_harness::keys::{ResultKey, verify_result_signature};
 use aseryx_enclave_harness::label::seal_label_with_iv;
 use aseryx_enclave_harness::result::{
     DisputeFacts, JobFacts, Proof, Refusal, ResultError, appraisal_result, classify_count,
-    error_result, label_dispute_result, sign_result, threshold_answer, threshold_dispute_result,
-    threshold_refusal,
+    error_result, fitness_text, label_dispute_result, sign_result, threshold_answer,
+    threshold_dispute_result, threshold_refusal,
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 
+const SAMPLE_KEY: u64 = 18_446_744_073_709_551_615;
 const RULES_HASH: &str =
     "441960032446331459576777982625430212030566654976186922680492991047652603289";
 
@@ -61,11 +62,13 @@ fn proof(signals: usize) -> Proof {
 fn engine_output() -> String {
     let module = module();
     let mut run = module
-        .appraisal(
+        .appraisal_with_fitness(
             "comma-clean.csv",
             "csv",
             Some(&"ab".repeat(32)),
             Some("QmManifest"),
+            None,
+            SAMPLE_KEY,
         )
         .expect("start");
     let plain = golden();
@@ -75,6 +78,10 @@ fn engine_output() -> String {
             return run.finish().expect("finish");
         }
     }
+}
+
+fn engine_fitness() -> String {
+    fitness_text(&engine_output()).expect("block")
 }
 
 fn keys(value: &Value) -> Vec<&str> {
@@ -117,6 +124,7 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
             "engineLibrarySha256",
             "engineVersion",
             "family",
+            "fitness",
             "jobId",
             "kind",
             "labelHash",
@@ -134,7 +142,7 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
     );
     assert_eq!(
         (result["v"].as_u64(), result["kind"].as_str()),
-        (Some(2), Some("appraisal"))
+        (Some(3), Some("appraisal"))
     );
     assert_eq!(result["labelHash"], label_hash.as_str());
     assert_eq!(result["encryptedLabel"], envelope.as_str());
@@ -170,6 +178,10 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
         ]
     );
     assert_eq!(counts["total_records"], 300);
+    let fitness: Value =
+        serde_json::from_str(result["fitness"].as_str().expect("text")).expect("fitness");
+    assert_eq!(fitness["sample_key"], SAMPLE_KEY.to_string());
+    assert_eq!(fitness["version"], 1);
     assert!(
         !result.to_string().contains("salt"),
         "a label field leaked into the result"
@@ -225,6 +237,19 @@ fn engine_output_without_what_the_result_needs_is_refused() {
     assert!(matches!(
         appraisal_result(&facts(), RULES_HASH, "not json", "c", &proof(13), "e"),
         Err(ResultError::Engine("JSON"))
+    ));
+    let mut without = engine.clone();
+    without.as_object_mut().expect("object").remove("fitness");
+    assert!(matches!(
+        appraisal_result(
+            &facts(),
+            RULES_HASH,
+            &without.to_string(),
+            "c",
+            &proof(13),
+            "e"
+        ),
+        Err(ResultError::Engine("fitness"))
     ));
 }
 
@@ -425,7 +450,7 @@ fn a_label_dispute_result_has_exactly_the_agreed_fields() {
         "plaintext_hash": "111", "label_hash": "222", "inputs_commitment": "333", "error": null,
     })
     .to_string();
-    let result = label_dispute_result(&dispute_facts(), &engine).expect("result");
+    let result = label_dispute_result(&dispute_facts(), &engine, None).expect("result");
     assert_eq!(
         keys(&result),
         [
@@ -455,7 +480,7 @@ fn a_label_dispute_result_has_exactly_the_agreed_fields() {
         .into_iter()
         .collect::<Vec<_>>()
     );
-    assert_eq!(result["v"], 2);
+    assert_eq!(result["v"], 3);
     assert_eq!(result["kind"], "dispute");
     assert_eq!(result["disputeType"], "label_mismatch");
     assert_eq!(result["disputeId"], "41");
@@ -471,6 +496,44 @@ fn a_label_dispute_result_has_exactly_the_agreed_fields() {
     assert!(result_digest(&result).is_ok());
 }
 
+/// A label dispute that reran the layer 2 measures carries the rerun's block as JSON text, and nothing else changes.
+#[test]
+fn a_label_dispute_result_carries_the_fitness_rerun_when_given() {
+    let engine = json!({
+        "plaintext_hash": "111", "label_hash": "222", "inputs_commitment": "333", "error": null,
+    })
+    .to_string();
+    let block = engine_fitness();
+    let with = label_dispute_result(&dispute_facts(), &engine, Some(&block)).expect("result");
+    let without = label_dispute_result(&dispute_facts(), &engine, None).expect("result");
+    assert_eq!(with["fitness"], block.as_str());
+    assert_eq!(without.get("fitness"), None);
+    let mut trimmed = with.clone();
+    trimmed.as_object_mut().expect("object").remove("fitness");
+    assert_eq!(trimmed, without);
+    assert!(result_digest(&with).is_ok());
+}
+
+/// The block is the engine's `fitness` object as text, and an output without one is refused.
+#[test]
+fn the_fitness_text_is_the_engines_block() {
+    let output = engine_output();
+    let parsed: Value = serde_json::from_str(&output).expect("json");
+    let text = fitness_text(&output).expect("block");
+    assert_eq!(
+        serde_json::from_str::<Value>(&text).expect("json"),
+        parsed["fitness"]
+    );
+    assert!(matches!(
+        fitness_text(r#"{"hashes":{}}"#),
+        Err(ResultError::Engine("fitness"))
+    ));
+    assert!(matches!(
+        fitness_text("not json"),
+        Err(ResultError::Engine("JSON"))
+    ));
+}
+
 /// A label that the file does not give carries nulls and the engine's reason.
 #[test]
 fn a_label_dispute_that_cannot_be_reproduced_carries_the_reason() {
@@ -478,7 +541,7 @@ fn a_label_dispute_that_cannot_be_reproduced_carries_the_reason() {
         "plaintext_hash": "111", "label_hash": null, "inputs_commitment": null, "error": "the label's format",
     })
     .to_string();
-    let result = label_dispute_result(&dispute_facts(), &engine).expect("result");
+    let result = label_dispute_result(&dispute_facts(), &engine, None).expect("result");
     assert_eq!(result["labelHash"], Value::Null);
     assert_eq!(result["inputsCommitment"], Value::Null);
     assert_eq!(result["error"], "the label's format");
@@ -556,7 +619,7 @@ fn engine_output_a_dispute_result_cannot_use_is_refused() {
     ] {
         assert!(
             matches!(
-                label_dispute_result(&facts, bad),
+                label_dispute_result(&facts, bad, None),
                 Err(ResultError::Engine(_))
             ),
             "{bad}"
