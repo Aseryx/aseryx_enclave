@@ -91,6 +91,13 @@ unsafe extern "C" {
         bytes: u64,
         err: *mut Buffer,
     ) -> i32;
+    fn aseryx_appraisal_enable_fitness(
+        handle: *mut RawAppraisal,
+        label: *const u8,
+        label_len: usize,
+        sample_key: u64,
+        err: *mut Buffer,
+    ) -> i32;
     fn aseryx_appraisal_feed(handle: *mut RawAppraisal, bytes: *const u8, len: usize) -> i32;
     fn aseryx_appraisal_next_pass(
         handle: *mut RawAppraisal,
@@ -308,6 +315,27 @@ impl Appraisal {
     pub fn set_pass_two_budget(&mut self, bytes: u64) -> Result<(), Error> {
         // SAFETY: `handle` is a live appraisal that only this value holds.
         unit_call(|err| unsafe { aseryx_appraisal_set_pass_two_budget(self.handle, bytes, err) })
+    }
+
+    /// Asks for the layer 2 measures: after pass 2 the appraisal reads the file once more and the finished JSON gains a
+    /// `fitness` object. `label` names the column to measure, or `None` for the label the engine detects; `sample_key`
+    /// is the key the row sample is taken under, drawn at random per appraisal. Call it before pass 1 ends.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Refused`] with the engine's message when the label is refused or the call comes too late.
+    pub fn enable_fitness(&mut self, label: Option<&str>, sample_key: u64) -> Result<(), Error> {
+        let label = label.unwrap_or("");
+        // SAFETY: `handle` is a live appraisal that only this value holds; the pointer and length describe `label`.
+        unit_call(|err| unsafe {
+            aseryx_appraisal_enable_fitness(
+                self.handle,
+                label.as_ptr(),
+                label.len(),
+                sample_key,
+                err,
+            )
+        })
     }
 
     /// Gives the appraisal the next bytes of the current pass.

@@ -165,6 +165,60 @@ fn a_label_check_reproduces_the_label_of_a_golden() {
 
 /// An argument the engine refuses comes back as the engine's own error.
 #[test]
+fn the_layer_two_measures_add_one_reading_and_leave_the_appraisal_unchanged() {
+    let engine = module();
+    let data = std::fs::read(fixtures().join("goldens/comma-clean.csv")).expect("golden");
+    let start = |fitness: bool| {
+        let (salt, manifest) = (Some("ab".repeat(32)), Some("QmManifest"));
+        if fitness {
+            engine.appraisal_with_fitness(
+                "comma-clean.csv",
+                "csv",
+                salt.as_deref(),
+                manifest,
+                Some("amount"),
+                u64::MAX,
+            )
+        } else {
+            engine.appraisal("comma-clean.csv", "csv", salt.as_deref(), manifest)
+        }
+        .expect("start")
+    };
+    let (plain_readings, plain) = read_over(start(false), &data).expect("plain");
+    let (fit_readings, fit) = read_over(start(true), &data).expect("fitness");
+    assert_eq!(fit_readings, plain_readings + 1);
+    let (plain, fit) = (json(&plain), json(&fit));
+    assert_eq!(plain.get("fitness"), None);
+    assert_eq!(fit["fitness"]["version"], 1);
+    assert_eq!(fit["fitness"]["label"], "amount");
+    assert_eq!(fit["fitness"]["sample_key"], u64::MAX.to_string());
+    for part in ["witness", "hashes", "quality", "label"] {
+        assert_eq!(fit[part], plain[part], "{part}");
+    }
+}
+
+/// An empty label name is the engine's detected label; a name that is not a column is a result with an error, not a
+/// failed run.
+#[test]
+fn a_fitness_label_that_is_not_a_column_gives_an_error_block() {
+    let engine = module();
+    let data = std::fs::read(fixtures().join("goldens/comma-clean.csv")).expect("golden");
+    let run = engine
+        .appraisal_with_fitness(
+            "comma-clean.csv",
+            "csv",
+            None,
+            None,
+            Some("no such column"),
+            1,
+        )
+        .expect("start");
+    let output = json(&run_over(run, &data).expect("output"));
+    assert_eq!(output["fitness"]["error"], "no label column");
+    assert_eq!(output["fitness"]["label_signal"], Value::Null);
+}
+
+#[test]
 fn an_argument_the_engine_refuses_is_reported_as_its_error() {
     let module = module();
     assert!(matches!(
