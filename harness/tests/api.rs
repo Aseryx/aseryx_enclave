@@ -260,6 +260,22 @@ fn a_dispute_response_parses_as_a_dispute_job() {
     assert!(serde_json::from_str::<Job>("[]").is_err());
 }
 
+/// The API's label dispute for a label with a stored fitness block names the column and the sample key, which the
+/// rerun takes; the sample key is decimal text for a number past 2^53.
+#[test]
+fn the_apis_label_dispute_with_a_fitness_block_parses_with_its_label_and_sample_key() {
+    let Job::Dispute(dispute) =
+        serde_json::from_str::<Job>(&fixture("job-response-dispute-label-fitness.json"))
+            .expect("label")
+    else {
+        panic!("a dispute");
+    };
+    assert_eq!(dispute.dispute_type, DisputeType::LabelMismatch);
+    let fitness = dispute.fitness.expect("a fitness input");
+    assert_eq!(fitness.label, "amount");
+    assert_eq!(fitness.sample_key, "18446744073709551615");
+}
+
 const JOB_ID: &str = "0xd828621b01841c9a5630937da5ffb06cf43417178bee1149d90b84ca148408fa";
 
 /// The API's dispute job responses, written by the API's own tests, parse as dispute inputs: a label dispute with no check
@@ -273,6 +289,7 @@ fn the_apis_dispute_job_responses_parse_as_dispute_inputs() {
     };
     assert_eq!(label.dispute_type, DisputeType::LabelMismatch);
     assert_eq!(label.check, None);
+    assert_eq!(label.fitness, None);
     assert_eq!(label.dispute_id, "41");
     assert_eq!(label.dataset, "0123456789abcdef0123456789abcdef");
     assert_eq!(label.licence_label_hash, "777");

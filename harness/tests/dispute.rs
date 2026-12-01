@@ -16,15 +16,15 @@ use aseryx_enclave_harness::consent::{
 use aseryx_enclave_harness::engine::NativeEngine;
 use aseryx_enclave_harness::error_code::ErrorCode;
 use aseryx_enclave_harness::job::{
-    ApiError, DisputeCheck, DisputeInputs, DisputeType, Evidence, Job, JobApi, ProveError, Prover,
-    Services, run_job,
+    ApiError, DisputeCheck, DisputeFitness, DisputeInputs, DisputeType, Evidence, Job, JobApi,
+    ProveError, Prover, Services, run_job,
 };
 use aseryx_enclave_harness::keys::verify_result_signature;
 use aseryx_enclave_harness::label::seal_label;
 use aseryx_enclave_harness::lit::{KeyReleaser, LitError, SealedResponse};
 use aseryx_enclave_harness::manifest::Manifest;
 use aseryx_enclave_harness::metrics::Recorder;
-use aseryx_enclave_harness::result::{Proof, classify_count};
+use aseryx_enclave_harness::result::{Proof, classify_count, fitness_text};
 use aseryx_enclave_harness::runtime_data::RuntimeData;
 use aseryx_enclave_harness::store::{
     CipherCache, DISK_RESERVE_BYTES, Fetcher, StoreError, UrlFetcher, chunk_limit,
@@ -173,6 +173,31 @@ fn check_for(conditions: &Value, permille: u32) -> DisputeCheck {
     }
 }
 
+fn stored_fitness(label: &str, sample_key: &str) -> DisputeFitness {
+    DisputeFitness {
+        label: label.to_owned(),
+        sample_key: sample_key.to_owned(),
+    }
+}
+
+/// The layer 2 block the engine gives the file on a label and a sample key, as the result carries it.
+fn fitness_of(engine: &NativeEngine, plain: &[u8], label: &str, sample_key: u64) -> String {
+    let output = feed(
+        engine
+            .appraisal_with_fitness(
+                "comma-clean.csv",
+                "csv",
+                None,
+                None,
+                Some(label),
+                sample_key,
+            )
+            .expect("start"),
+        plain,
+    );
+    fitness_text(&output).expect("block")
+}
+
 fn inputs(ev: &Delivered, label_hash: &str, kind: DisputeType) -> DisputeInputs {
     DisputeInputs {
         consent: consent(&ev.evidence_hash),
@@ -196,6 +221,7 @@ fn inputs(ev: &Delivered, label_hash: &str, kind: DisputeType) -> DisputeInputs 
                 100,
             )
         }),
+        fitness: None,
     }
 }
 
@@ -441,7 +467,8 @@ fn a_label_dispute_over_the_licensed_file_reproduces_the_label() {
             .trim_start_matches("0x")
     );
     assert_eq!(result["engine"], "native");
-    assert_eq!(result["v"], 2);
+    assert_eq!(result["v"], 3);
+    assert_eq!(result.get("fitness"), None);
     assert!(signature_verifies(body));
     assert_eq!(r.released.len(), 1);
     let mut names: Vec<&str> = r.released[0]
@@ -453,6 +480,67 @@ fn a_label_dispute_over_the_licensed_file_reproduces_the_label() {
     names.sort_unstable();
     assert_eq!(names, ["action", "evidenceSealed", "runtimeData", "token"]);
     assert_eq!(r.released[0]["evidenceSealed"], sealed);
+}
+
+/// A label dispute on a label with a stored fitness block reruns the measures on the evidence file, on the stored label
+/// and sample key, and the result carries the rerun's block: the block the engine gives that file under that key.
+#[test]
+fn a_label_dispute_with_a_stored_fitness_block_carries_the_rerun() {
+    let (ev, _, hash, _, plain) = honest();
+    let key = 18_446_744_073_709_551_615_u64;
+    let mut input = inputs(&ev, &hash, DisputeType::LabelMismatch);
+    input.fitness = Some(stored_fitness("amount", &key.to_string()));
+    let r = run(input, Ok(()), ev.blobs.clone());
+    assert_eq!(r.outcome, Ok(()));
+    let body = &r.posted[0];
+    let result = &body["result"];
+    assert_eq!(result["labelHash"], hash);
+    let expected = fitness_of(&engine(), &plain, "amount", key);
+    assert_eq!(result["fitness"], expected.as_str());
+    let block: Value = serde_json::from_str(&expected).expect("json");
+    assert_eq!(block["sample_key"], key.to_string());
+    assert_eq!(block["label"], "amount");
+    assert!(signature_verifies(body));
+    assert_eq!(r.released.len(), 1);
+}
+
+/// The rerun takes the stored sample key: another key gives another block for the same file.
+#[test]
+fn the_fitness_rerun_follows_the_stored_sample_key() {
+    let (ev, _, hash, _, _) = honest();
+    let mut blocks = Vec::new();
+    for key in ["0", "7"] {
+        let mut input = inputs(&ev, &hash, DisputeType::LabelMismatch);
+        input.fitness = Some(stored_fitness("amount", key));
+        let r = run(input, Ok(()), ev.blobs.clone());
+        assert_eq!(r.outcome, Ok(()), "{key}");
+        let text = r.posted[0]["result"]["fitness"]
+            .as_str()
+            .expect("text")
+            .to_owned();
+        let block: Value = serde_json::from_str(&text).expect("json");
+        assert_eq!(block["sample_key"], key);
+        blocks.push(text);
+    }
+    assert_ne!(blocks[0], blocks[1]);
+}
+
+/// A sample key that is not a 64-bit number in canonical decimal, or an empty label, ends the job after the key
+/// release and before any result.
+#[test]
+fn a_stored_fitness_input_the_engine_cannot_run_is_refused() {
+    let (ev, _, hash, _, _) = honest();
+    for (label, key, code) in [
+        ("amount", "01", ErrorCode::KeyDenied),
+        ("amount", "-1", ErrorCode::KeyDenied),
+        ("amount", "18446744073709551616", ErrorCode::KeyDenied),
+        ("amount", "seven", ErrorCode::KeyDenied),
+        ("", "5", ErrorCode::KeyDenied),
+    ] {
+        let mut input = inputs(&ev, &hash, DisputeType::LabelMismatch);
+        input.fitness = Some(stored_fitness(label, key));
+        error_posted(&run(input, Ok(()), ev.blobs.clone()), code);
+    }
 }
 
 /// Another file than the label was made from does not reproduce the label.
@@ -757,6 +845,13 @@ fn a_dispute_that_disagrees_with_its_consent_is_refused_before_a_key_is_released
             DisputeInputs {
                 check: threshold_dispute.check.clone(),
                 ..label_dispute.clone()
+            },
+        ),
+        (
+            "a fitness input on a threshold dispute",
+            DisputeInputs {
+                fitness: Some(stored_fitness("amount", "5")),
+                ..threshold_dispute.clone()
             },
         ),
         (

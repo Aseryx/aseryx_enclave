@@ -523,7 +523,24 @@ fn body_signature(body: &Value, result: &Value) -> String {
     body["signature"].as_str().expect("signature").to_owned()
 }
 
-/// An appraisal job runs from claim to a signed result whose label opens under the dataset key.
+/// Two appraisal jobs on the same file draw different sample keys.
+#[test]
+fn two_appraisal_jobs_draw_different_sample_keys() {
+    let mut keys = Vec::new();
+    for _ in 0..2 {
+        let w = world();
+        assert_eq!(run(&w, Ok(appraisal_inputs(&w)), |_| {}), Ok(()));
+        let posted = w.posted.lock().expect("lock").clone();
+        let fitness: Value =
+            serde_json::from_str(posted[0]["result"]["fitness"].as_str().expect("text"))
+                .expect("fitness");
+        keys.push(fitness["sample_key"].as_str().expect("key").to_owned());
+    }
+    assert_ne!(keys[0], keys[1]);
+}
+
+/// An appraisal job runs from claim to a signed result whose label opens under the dataset key and which carries the
+/// layer 2 block on a sample key the job drew.
 #[test]
 fn an_appraisal_job_posts_a_signed_result() {
     let w = world();
@@ -554,6 +571,16 @@ fn an_appraisal_job_posts_a_signed_result() {
         "441960032446331459576777982625430212030566654976186922680492991047652603289"
     );
     assert!(posted_signature_verifies(body, result));
+    assert_eq!(result["v"], 3);
+    let fitness: Value =
+        serde_json::from_str(result["fitness"].as_str().expect("fitness text")).expect("fitness");
+    assert_eq!(fitness["version"], 1);
+    assert!(
+        fitness["sample_key"]
+            .as_str()
+            .is_some_and(|key| key.parse::<u64>().is_ok_and(|n| n.to_string() == key)),
+        "the sample key is a canonical 64-bit decimal"
+    );
     let label = open_label(result["encryptedLabel"].as_str().expect("envelope"), &KEY)
         .expect("label opens under the dataset key");
     assert_eq!(

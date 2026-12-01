@@ -9,7 +9,7 @@ use crate::error_code::ErrorCode;
 use crate::keys::ResultKey;
 use serde_json::{Map, Value, json};
 
-const RESULT_VERSION: u64 = 2;
+const RESULT_VERSION: u64 = 3;
 /// How the engine ran: linked into the workload as a native library.
 const ENGINE_KIND: &str = "native";
 const COUNT_NAMES: [&str; 14] = [
@@ -124,6 +124,21 @@ fn field_of(hash: &Bytes32) -> String {
     Uint256(bytes).to_decimal()
 }
 
+/// The layer 2 block of an appraisal's output as JSON text: the engine's `fitness` object, which the result carries
+/// in a string field because its field names are not letters and digits.
+///
+/// # Errors
+///
+/// [`ResultError::Engine`] if the output is not JSON or has no `fitness` object.
+pub fn fitness_text(engine_json: &str) -> Result<String, ResultError> {
+    let engine: Value =
+        serde_json::from_str(engine_json).map_err(|_| ResultError::Engine("JSON"))?;
+    if !engine["fitness"].is_object() {
+        return Err(ResultError::Engine("fitness"));
+    }
+    Ok(engine["fitness"].to_string())
+}
+
 /// The signed result of an appraisal.
 ///
 /// `engine_json` is the engine's output, `proof` the proof of its witness, `circuit_name` the circuit that made it,
@@ -187,6 +202,7 @@ pub fn appraisal_result(
         json!(text(&engine["hashes"]["label_hash"], "label hash")?),
     );
     object.insert("qualityNotes".into(), Value::Array(notes));
+    object.insert("fitness".into(), json!(fitness_text(engine_json)?));
     Ok(Value::Object(object))
 }
 
@@ -363,12 +379,17 @@ fn text_or_null(engine: &Value, name: &'static str) -> Result<Value, ResultError
 
 /// The signed result of a label dispute: what the engine's label check made of the evidence file. The hashes are the
 /// engine's own (decimal field elements), which the API compares with the licence's proof; `error` is the engine's
-/// reason when the label cannot be reproduced from the file.
+/// reason when the label cannot be reproduced from the file. `fitness` is the layer 2 block of a rerun of the
+/// appraisal on the evidence file (see [`fitness_text`]), present when the dispute named one.
 ///
 /// # Errors
 ///
 /// [`ResultError::Engine`] if the engine output lacks a field the result needs.
-pub fn label_dispute_result(facts: &DisputeFacts, engine_json: &str) -> Result<Value, ResultError> {
+pub fn label_dispute_result(
+    facts: &DisputeFacts,
+    engine_json: &str,
+    fitness: Option<&str>,
+) -> Result<Value, ResultError> {
     let engine: Value =
         serde_json::from_str(engine_json).map_err(|_| ResultError::Engine("JSON"))?;
     let mut object = dispute_base(facts, "label_mismatch");
@@ -382,6 +403,9 @@ pub fn label_dispute_result(facts: &DisputeFacts, engine_json: &str) -> Result<V
         text_or_null(&engine, "inputs_commitment")?,
     );
     object.insert("error".into(), text_or_null(&engine, "error")?);
+    if let Some(fitness) = fitness {
+        object.insert("fitness".into(), json!(fitness));
+    }
     Ok(Value::Object(object))
 }
 
