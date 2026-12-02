@@ -158,7 +158,7 @@ fn evidence_of(plain: &[u8], label: &str) -> Delivered {
 fn consent(evidence_hash: &Bytes32) -> Value {
     json!({
         "disputeId": "41", "tokenId": "7", "dataset": DATASET, "buyer": BUYER,
-        "evidenceHash": evidence_hash.to_string(), "family": "tabular", "rulesVersion": "v13.0",
+        "evidenceHash": evidence_hash.to_string(), "family": "tabular", "rulesVersion": "v13.1",
         "workloadIdentity": WORKLOAD, "jobId": JOB,
         "minBootloaderSvn": 10, "minTeeSvn": 0, "minSnpSvn": 23, "minMicrocodeSvn": 84, "expiresAt": "1795556000",
     })

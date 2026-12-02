@@ -39,14 +39,14 @@
     {
       "file": "job-response-appraisal.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-appraisal.json, written by tests/attested-appraisal/handler.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "2c21831",
-      "sha256": "9f885f7dbeebc7f4fc79b3bca5c1b1d4bc207eeede3f4f6823a9c4943103a3ef"
+      "sourceCommit": "1b30623",
+      "sha256": "8e826b88a0c0de86c9775c2bee6e2842241a4c4a709d885018a9a80d12ac4432"
     },
     {
       "file": "job-response-threshold.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-threshold.json, written by tests/attested-appraisal/handler.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "2c21831",
-      "sha256": "0b2a6dd044df5b9ad4ec096f2e2ed636342f6e707cd6b3275d6dad682bd6f169"
+      "sourceCommit": "1b30623",
+      "sha256": "f565ba5133d05ff18e71545f829d595972f1dfef9e0ab6eeb6f3df2e563e7982"
     },
     {
       "file": "job-response-dispute-label.json",
