@@ -362,7 +362,7 @@ impl Prover for Proves<'_> {
 fn appraisal_consent(world: &World) -> Value {
     json!({
         "tokenId": "7", "dataset": DATASET, "manifestCid": MANIFEST_CID, "plaintextHash": world.record.plaintext_hash.to_string(),
-        "family": "tabular", "rulesVersion": "v13.0", "workloadIdentity": WORKLOAD, "jobId": JOB,
+        "family": "tabular", "rulesVersion": "v13.1", "workloadIdentity": WORKLOAD, "jobId": JOB,
         "minBootloaderSvn": 10, "minTeeSvn": 0, "minSnpSvn": 23, "minMicrocodeSvn": 84, "expiresAt": "1795556000",
     })
 }
@@ -568,7 +568,7 @@ fn an_appraisal_job_posts_a_signed_result() {
     assert_eq!(result["plaintextHash"], w.record.plaintext_hash.to_string());
     assert_eq!(
         result["rulesHash"],
-        "441960032446331459576777982625430212030566654976186922680492991047652603289"
+        "218231639412847661876614281758523172106974078710239381054687846062168016081"
     );
     assert!(posted_signature_verifies(body, result));
     assert_eq!(result["v"], 3);
@@ -614,7 +614,7 @@ fn threshold_inputs(w: &World, label_hash: &str, envelope: &str, texts: Vec<Stri
         .collect();
     let consent = json!({
         "tokenId": "7", "dataset": DATASET, "manifestCid": MANIFEST_CID, "plaintextHash": w.record.plaintext_hash.to_string(),
-        "family": "tabular", "rulesVersion": "v13.0", "labelHash": label_hash,
+        "family": "tabular", "rulesVersion": "v13.1", "labelHash": label_hash,
         "checkHashes": checks.iter().map(|(p, _)| p.hash.to_string()).collect::<Vec<_>>(),
         "workloadIdentity": WORKLOAD, "jobId": JOB,
         "minBootloaderSvn": 10, "minTeeSvn": 0, "minSnpSvn": 23, "minMicrocodeSvn": 84, "expiresAt": "1795556000",
