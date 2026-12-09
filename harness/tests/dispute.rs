@@ -497,7 +497,21 @@ fn a_label_dispute_with_a_stored_fitness_block_carries_the_rerun() {
     assert_eq!(result["labelHash"], hash);
     let expected = fitness_of(&engine(), &plain, "region", key);
     assert_eq!(result["fitness"], expected.as_str());
+    // Detection alone finds no label in this file, so only the stored label gives the measures: the rerun sets it as
+    // the target first.
+    let detected = feed(
+        engine()
+            .appraisal_with_fitness("comma-clean.csv", "csv", None, None, None, key)
+            .expect("start"),
+        &plain,
+    );
+    let detected: Value =
+        serde_json::from_str(&fitness_text(&detected).expect("block")).expect("json");
+    assert_eq!(detected["error"], "no label column");
+    assert_eq!(detected["label_signal"], Value::Null);
     let block: Value = serde_json::from_str(&expected).expect("json");
+    assert_eq!(block["error"], Value::Null);
+    assert_ne!(block["label_signal"], Value::Null);
     assert_eq!(block["sample_key"], key.to_string());
     assert_eq!(block["label"], "region");
     assert!(signature_verifies(body));
@@ -523,6 +537,20 @@ fn the_fitness_rerun_follows_the_stored_sample_key() {
         blocks.push(text);
     }
     assert_ne!(blocks[0], blocks[1]);
+}
+
+/// A stored label the engine refuses on the evidence file (not a column, or a column that cannot be a target) ends the
+/// job as an appraisal failure, after the key release and with no result.
+#[test]
+fn a_stored_label_the_engine_refuses_ends_the_job_as_an_appraisal_failure() {
+    let (ev, _, hash, _, _) = honest();
+    for label in ["nope", "amount"] {
+        let mut input = inputs(&ev, &hash, DisputeType::LabelMismatch);
+        input.fitness = Some(stored_fitness(label, "5"));
+        let r = run(input, Ok(()), ev.blobs.clone());
+        error_posted(&r, ErrorCode::AppraiseFailed);
+        assert_eq!(r.released.len(), 1, "{label}");
+    }
 }
 
 /// A sample key that is not a 64-bit number in canonical decimal, or an empty label, ends the job after the key
