@@ -10,7 +10,7 @@ use std::time::Duration;
 
 const DEFAULT_SIDECAR: &str = "http://localhost:8080";
 const DEFAULT_MAA: &str = "sharedeus.eus.attest.azure.net";
-const DEFAULT_CIRCUIT: &str = "tabular_appraisal_r8";
+const DEFAULT_CIRCUIT: &str = "tabular_appraisal_r9";
 const DEFAULT_CACHE: &str = "/var/lib/enclave/cache";
 const DEFAULT_PARALLEL: usize = 8;
 const MAX_PARALLEL: usize = 64;
