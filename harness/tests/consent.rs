@@ -119,7 +119,7 @@ fn the_digest_depends_on_the_domain_and_the_fields() {
         ("manifestCid", json!("QmOther")),
         ("plaintextHash", json!(format!("0x{}", "11".repeat(32)))),
         ("family", json!("text")),
-        ("rulesVersion", json!("v13.2")),
+        ("rulesVersion", json!("0.14.0")),
         ("workloadIdentity", json!(format!("0x{}", "22".repeat(32)))),
         ("jobId", json!(format!("0x{}", "33".repeat(32)))),
         ("minBootloaderSvn", json!(11)),
