@@ -18,6 +18,7 @@ const OK: i32 = 0;
 const BAD_ARGUMENT: i32 = 1;
 const REFUSED: i32 = 2;
 const PANICKED: i32 = 3;
+const TARGET_REFUSED: i32 = 4;
 
 /// Why an engine call did not succeed.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -25,6 +26,10 @@ pub enum Error {
     /// The engine refused the input; the text is its message, for example a malformed label.
     #[error("{0}")]
     Refused(String),
+    /// The engine refused the target the caller chose: an empty name, naming and declining together, a choice after pass 1,
+    /// or a column that is not in the file or cannot be a label. The text is its message.
+    #[error("{0}")]
+    TargetRefused(String),
     /// The call was malformed: a null pointer or text that is not UTF-8.
     #[error("the engine was called with a bad argument: {0}")]
     BadArgument(String),
@@ -166,6 +171,7 @@ fn failure(status: i32, message: String) -> Error {
     match status {
         BAD_ARGUMENT => Error::BadArgument(message),
         REFUSED => Error::Refused(message),
+        TARGET_REFUSED => Error::TargetRefused(message),
         PANICKED => Error::Panicked(message),
         other => Error::Status(other),
     }

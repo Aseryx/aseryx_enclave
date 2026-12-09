@@ -256,8 +256,10 @@ fn a_target_that_is_not_a_column_is_refused() {
         )
         .expect("start");
     match run_over(run, &data) {
-        Err(EngineError::Module(message)) => assert!(message.contains("not a column"), "{message}"),
-        other => panic!("expected the engine's refusal, got {other:?}"),
+        Err(EngineError::TargetRefused(message)) => {
+            assert!(message.contains("not a column"), "{message}")
+        }
+        other => panic!("expected the engine's refusal of the target, got {other:?}"),
     }
 }
 
@@ -277,11 +279,25 @@ fn a_column_that_cannot_be_the_target_is_refused() {
         )
         .expect("start");
     match run_over(run, &data) {
-        Err(EngineError::Module(message)) => {
+        Err(EngineError::TargetRefused(message)) => {
             assert!(message.contains("not a candidate"), "{message}")
         }
-        other => panic!("expected the engine's refusal, got {other:?}"),
+        other => panic!("expected the engine's refusal of the target, got {other:?}"),
     }
+}
+
+/// A target the engine refuses is reported by its kind, and every other refusal stays the engine's plain error.
+#[test]
+fn only_a_refused_target_is_reported_as_one() {
+    let engine = module();
+    assert!(matches!(
+        engine.appraisal_with_fitness("f.csv", "csv", None, None, Target::Column(""), 1),
+        Err(EngineError::TargetRefused(_))
+    ));
+    assert!(matches!(
+        engine.appraisal_with_fitness("f.csv", "csv", Some("not hex"), None, Target::Detected, 1),
+        Err(EngineError::Module(_))
+    ));
 }
 
 #[test]
