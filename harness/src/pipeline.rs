@@ -45,6 +45,7 @@ impl PipelineError {
         match self {
             Self::Store(_) => ErrorCode::FetchFailed,
             Self::Chunk | Self::Size | Self::HashMismatch => ErrorCode::HashMismatch,
+            Self::Engine(EngineError::TargetRefused(_)) => ErrorCode::LabelRefused,
             Self::Engine(_) => ErrorCode::AppraiseFailed,
         }
     }

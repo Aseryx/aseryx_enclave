@@ -1046,6 +1046,29 @@ fn a_committed_detect_leaves_the_target_to_the_engine() {
     assert_eq!(fitness["error"], "no label column");
 }
 
+/// A named column the engine refuses (not in the file, or one that cannot be a label) ends the job as `label_refused`,
+/// signed, after the key release and with no result.
+#[test]
+fn a_refused_target_ends_the_job_as_label_refused() {
+    for name in ["no such column", "amount"] {
+        let w = world();
+        let choice = LabelChoice::Column {
+            column: name.to_owned(),
+        };
+        assert_eq!(
+            run_choice(&w, choice),
+            Err(ErrorCode::LabelRefused),
+            "{name}"
+        );
+        let posted = w.posted.lock().expect("lock").clone();
+        assert_eq!(posted.len(), 1, "{name}");
+        assert_eq!(posted[0]["kind"], "error", "{name}");
+        assert_eq!(posted[0]["result"]["error"], "label_refused", "{name}");
+        assert!(posted_signature_verifies(&posted[0], &posted[0]["result"]));
+        assert_eq!(w.released.lock().expect("lock").len(), 1, "{name}");
+    }
+}
+
 /// A choice the job id does not commit to, a missing choice or nonce and a choice on a threshold job are each refused
 /// before a key is released.
 #[test]
