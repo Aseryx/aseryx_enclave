@@ -163,9 +163,9 @@ fn a_label_check_reproduces_the_label_of_a_golden() {
     assert_eq!(checked["inputs_commitment"], appraised["inputsCommitment"]);
 }
 
-/// Layer 2 reads the file once more when a target is named. A file with no target and none named is appraised as
-/// without layer 2; a named target is the label both layers take, so the appraisal's label part follows it and the
-/// fitness block measures it.
+/// Layer 2 reads the file once more when a target is named. A file with no target and none named reads no more and
+/// gives a fitness block with the error "no label column" and no measure; a named target is the label both layers take,
+/// so the appraisal's label part follows it and the fitness block measures it.
 #[test]
 fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
     let engine = module();
@@ -197,6 +197,10 @@ fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
     assert_eq!(plain.get("fitness"), None);
     for part in ["witness", "hashes", "quality", "label"] {
         assert_eq!(unnamed[part], plain[part], "{part}");
+    }
+    assert_eq!(unnamed["fitness"]["error"], "no label column");
+    for measure in ["label_signal", "strongest_column", "separation_flag"] {
+        assert_eq!(unnamed["fitness"][measure], Value::Null, "{measure}");
     }
     assert_eq!(named["fitness"]["version"], 2);
     assert_eq!(named["fitness"]["label"], "region");
