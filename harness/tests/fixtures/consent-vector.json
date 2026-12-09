@@ -12,7 +12,7 @@
         "manifestCid": "QmXz61oCEc9zcBRPhsDWpU4z2gtaqYXk1g5Acx1Mpyu2fC",
         "plaintextHash": "0x3fb879700d5528f2e21d654ba4cc6d149648186704ff6b07c0f6673fbc41b49f",
         "family": "tabular",
-        "rulesVersion": "v12.0",
+        "rulesVersion": "0.14.0",
         "workloadIdentity": "0xf6a7a4f67b3edf6d9d7c7098f9b514f53f263be0a4e32fbac2ee585d6972f20f",
         "jobId": "0xd828621b01841c9a5630937da5ffb06cf43417178bee1149d90b84ca148408fa",
         "minBootloaderSvn": 10,
@@ -21,7 +21,7 @@
         "minMicrocodeSvn": 91,
         "expiresAt": "1795556000"
       },
-      "digest": "0x0d4ab06d9a55ff75a89902eef18f6e3e50e19372d5f74ef4f6444c5a78479130"
+      "digest": "0x1989e2d26d7f4dd424141ab6b021b637bc4b1a88e26a409052cdccaf0695ac40"
     },
     {
       "typeName": "ThresholdJob",
@@ -31,7 +31,7 @@
         "manifestCid": "QmXz61oCEc9zcBRPhsDWpU4z2gtaqYXk1g5Acx1Mpyu2fC",
         "plaintextHash": "0x3fb879700d5528f2e21d654ba4cc6d149648186704ff6b07c0f6673fbc41b49f",
         "family": "tabular",
-        "rulesVersion": "v12.0",
+        "rulesVersion": "0.14.0",
         "labelHash": "21888242871839275222246405745257275088548364400416034343698204186575808495616",
         "checkHashes": [
           "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -45,7 +45,7 @@
         "minMicrocodeSvn": 4294967295,
         "expiresAt": "1795556000"
       },
-      "digest": "0x99a7bc5b62e27f8cf35f2df851eecb05058bb7ae524b1747267557f0feb7e1de"
+      "digest": "0x93e5c17a48bb5d1b7fa3eabc3e08f1640eba3d25ead909a6f9fc2cac075933af"
     },
     {
       "typeName": "DisputeJob",
@@ -56,7 +56,7 @@
         "buyer": "0x96af4089a5be5e29efb631fee00ff0b1005985bb",
         "evidenceHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "family": "tabular",
-        "rulesVersion": "v12.0",
+        "rulesVersion": "0.14.0",
         "workloadIdentity": "0xf6a7a4f67b3edf6d9d7c7098f9b514f53f263be0a4e32fbac2ee585d6972f20f",
         "jobId": "0xd828621b01841c9a5630937da5ffb06cf43417178bee1149d90b84ca148408fa",
         "minBootloaderSvn": 0,
@@ -65,7 +65,7 @@
         "minMicrocodeSvn": 0,
         "expiresAt": "1795556000"
       },
-      "digest": "0x3e6b5db664c813606196152c384603c8aa289ef73d90eba5500ba5ff32b0545f"
+      "digest": "0x1b1c8dbf43de7d4192f28443d898d30b8c5289b812311d8443715c2107de5148"
     },
     {
       "typeName": "ThresholdAnswerApproval",
@@ -83,7 +83,7 @@
       "jobId": "0xd828621b01841c9a5630937da5ffb06cf43417178bee1149d90b84ca148408fa",
       "kind": "appraisal",
       "family": "tabular",
-      "rulesVersion": "v12.0",
+      "rulesVersion": "0.14.0",
       "workloadIdentity": "0xf6a7a4f67b3edf6d9d7c7098f9b514f53f263be0a4e32fbac2ee585d6972f20f",
       "plaintextHash": "0x3fb879700d5528f2e21d654ba4cc6d149648186704ff6b07c0f6673fbc41b49f",
       "publicSignals": [
@@ -92,7 +92,7 @@
         "3"
       ]
     },
-    "canonical": "{\"family\":\"tabular\",\"jobId\":\"0xd828621b01841c9a5630937da5ffb06cf43417178bee1149d90b84ca148408fa\",\"kind\":\"appraisal\",\"plaintextHash\":\"0x3fb879700d5528f2e21d654ba4cc6d149648186704ff6b07c0f6673fbc41b49f\",\"publicSignals\":[\"1\",\"2\",\"3\"],\"rulesVersion\":\"v12.0\",\"workloadIdentity\":\"0xf6a7a4f67b3edf6d9d7c7098f9b514f53f263be0a4e32fbac2ee585d6972f20f\"}",
-    "digest": "0x79e53714e403d751ada5026f268af843d5abf89087d080d8eedc6a35ddc31190"
+    "canonical": "{\"family\":\"tabular\",\"jobId\":\"0xd828621b01841c9a5630937da5ffb06cf43417178bee1149d90b84ca148408fa\",\"kind\":\"appraisal\",\"plaintextHash\":\"0x3fb879700d5528f2e21d654ba4cc6d149648186704ff6b07c0f6673fbc41b49f\",\"publicSignals\":[\"1\",\"2\",\"3\"],\"rulesVersion\":\"0.14.0\",\"workloadIdentity\":\"0xf6a7a4f67b3edf6d9d7c7098f9b514f53f263be0a4e32fbac2ee585d6972f20f\"}",
+    "digest": "0x4d09fc3ac1c00c2534b1e5709ce74efe2fe604c70c11b9360f3510c670016bb5"
   }
 }

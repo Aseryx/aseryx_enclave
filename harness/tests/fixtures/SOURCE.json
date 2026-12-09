@@ -3,14 +3,14 @@
     {
       "file": "consent-vector.json",
       "source": "aseryx_digital_key lit-actions/test/consent-vector.json, written by lit-actions/test/make-consent-vector.mjs",
-      "sourceCommit": "a81d55c",
-      "sha256": "cf78c3eda41bcd273271e55ea34aa327857ae321ed92824dc564ef316741e658"
+      "sourceCommit": "e35eadc",
+      "sha256": "cd9f7f9fc3d94f2fd9e52694e94d151e5bb2f84768abff49649e20af491ca381"
     },
     {
       "file": "result-signature-vector.json",
       "source": "ethers 6 SigningKey over the secret 0x11 repeated 32 times (a test key) and the result digest of consent-vector.json: new SigningKey(secret).sign(digest).serialized and SigningKey.computePublicKey(secret, true)",
       "sourceCommit": "c9b9133",
-      "sha256": "1f13a30f7013b901387f43bbe3008898ab019597075fc60b9890e3c2259d567e"
+      "sha256": "6a0ca436888c8a58a6effa1efdbd08ef2800af615b301f12b3e304ef1bd7860c"
     },
     {
       "file": "enclave-vectors.json",
