@@ -17,6 +17,7 @@ pub mod error_code;
 pub mod job;
 pub mod keys;
 pub mod label;
+pub mod label_choice;
 pub mod lit;
 pub mod manifest;
 pub mod metrics;

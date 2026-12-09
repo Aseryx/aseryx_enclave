@@ -39,8 +39,14 @@
     {
       "file": "job-response-appraisal.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-appraisal.json, written by tests/attested-appraisal/handler.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "864e092",
-      "sha256": "dc5ef19edb001d9b7a72140115720c623803ac397b51205c8990c11ff9bdd61f"
+      "sourceCommit": "d150ee4",
+      "sha256": "8889b8ff81a8b7d7df8e2128e57314a9b66ac0ec78fed6385c8343230b3c1e28"
+    },
+    {
+      "file": "label-choice-vectors.json",
+      "source": "aseryx_api supabase/functions/tests/fixtures/attested/label-choice-vectors.json, the same file; its tests pin the digests with ethers, this repository's with sha3",
+      "sourceCommit": "a1a8a4d",
+      "sha256": "c55ada8fdec3e3993eebd4fa5cf73091ac56dddcd5b2436ad9c18ffc9a86adce"
     },
     {
       "file": "job-response-threshold.json",
