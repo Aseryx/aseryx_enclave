@@ -35,11 +35,13 @@ pub enum ErrorCode {
     /// The label a dispute supplies is not the licence's: it does not open under the evidence key, does not hash to the
     /// licence's label hash, or is of another appraisal family.
     LabelMismatchEvidence,
+    /// The engine refused the label column the provider named: it is not a column of the file, or it cannot be a label.
+    LabelRefused,
 }
 
 impl ErrorCode {
     /// Every code, in the order the plan lists them.
-    pub const ALL: [Self; 11] = [
+    pub const ALL: [Self; 12] = [
         Self::AttestationFailed,
         Self::ClaimFailed,
         Self::KeyDenied,
@@ -51,6 +53,7 @@ impl ErrorCode {
         Self::UploadFailed,
         Self::EvidenceMismatch,
         Self::LabelMismatchEvidence,
+        Self::LabelRefused,
     ];
 
     /// The code as it appears on the wire.
@@ -68,6 +71,7 @@ impl ErrorCode {
             Self::UploadFailed => "upload_failed",
             Self::EvidenceMismatch => "evidence_mismatch",
             Self::LabelMismatchEvidence => "label_mismatch_evidence",
+            Self::LabelRefused => "label_refused",
         }
     }
 }

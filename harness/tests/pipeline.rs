@@ -394,3 +394,23 @@ fn a_chunk_that_never_arrives_ends_the_passes_with_a_fetch_failure() {
     assert_eq!(error.code(), ErrorCode::FetchFailed);
     std::fs::remove_dir_all(dir).expect("cleanup");
 }
+
+/// The engine's refusal of a named target is `label_refused`; any other engine failure is `appraise_failed`.
+#[test]
+fn a_refused_target_is_label_refused_and_other_engine_failures_are_appraise_failed() {
+    use aseryx_enclave_harness::engine::EngineError;
+    let code = |error: EngineError| PipelineError::Engine(error).code();
+    assert_eq!(
+        code(EngineError::TargetRefused("x".to_owned())),
+        ErrorCode::LabelRefused
+    );
+    assert_eq!(
+        code(EngineError::Module("x".to_owned())),
+        ErrorCode::AppraiseFailed
+    );
+    assert_eq!(
+        code(EngineError::Host("x".to_owned())),
+        ErrorCode::AppraiseFailed
+    );
+    assert_eq!(code(EngineError::Deadline), ErrorCode::AppraiseFailed);
+}

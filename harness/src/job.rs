@@ -17,7 +17,7 @@ use crate::label_choice::LabelChoice;
 use crate::lit::{KeyReleaser, open_attested_response};
 use crate::manifest::Manifest;
 use crate::metrics::{Recorder, Stage};
-use crate::pipeline::{run_passes_many_recorded, run_passes_recorded};
+use crate::pipeline::{PipelineError, run_passes_many_recorded, run_passes_recorded};
 use crate::result::{
     JobFacts, Proof, appraisal_result, classify_count, error_result, sign_result, threshold_answer,
     threshold_refusal,
@@ -410,8 +410,9 @@ fn appraise(
     let mut sample_key = [0u8; 8];
     read(getrandom::fill(&mut sample_key), ErrorCode::AppraiseFailed)?;
     let manifest = &verified.manifest;
-    let run: Run = read(
-        services.engine.appraisal_with_fitness(
+    let run: Run = services
+        .engine
+        .appraisal_with_fitness(
             &manifest.upload_name,
             &manifest.file_type,
             Some(&hex::encode(salt)),
@@ -422,9 +423,8 @@ fn appraise(
                 LabelChoice::Column { column } => Target::Column(column),
             },
             u64::from_be_bytes(sample_key),
-        ),
-        ErrorCode::AppraiseFailed,
-    )?;
+        )
+        .map_err(|error| PipelineError::Engine(error).code())?;
     let engine_json = run_passes_recorded(
         run,
         manifest,
