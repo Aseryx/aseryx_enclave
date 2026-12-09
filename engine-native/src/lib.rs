@@ -91,6 +91,12 @@ unsafe extern "C" {
         bytes: u64,
         err: *mut Buffer,
     ) -> i32;
+    fn aseryx_appraisal_set_target(
+        handle: *mut RawAppraisal,
+        column: *const u8,
+        column_len: usize,
+        err: *mut Buffer,
+    ) -> i32;
     fn aseryx_appraisal_enable_fitness(
         handle: *mut RawAppraisal,
         label: *const u8,
@@ -315,6 +321,19 @@ impl Appraisal {
     pub fn set_pass_two_budget(&mut self, bytes: u64) -> Result<(), Error> {
         // SAFETY: `handle` is a live appraisal that only this value holds.
         unit_call(|err| unsafe { aseryx_appraisal_set_pass_two_budget(self.handle, bytes, err) })
+    }
+
+    /// Names the column both layers take as the target: the label the score charges and the column layer 2 measures.
+    /// Call it before pass 1 ends.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Refused`] with the engine's message when the call comes too late.
+    pub fn set_target(&mut self, column: &str) -> Result<(), Error> {
+        // SAFETY: `handle` is a live appraisal that only this value holds; the pointer and length describe `column`.
+        unit_call(|err| unsafe {
+            aseryx_appraisal_set_target(self.handle, column.as_ptr(), column.len(), err)
+        })
     }
 
     /// Asks for the layer 2 measures: after pass 2 the appraisal reads the file once more and the finished JSON gains a

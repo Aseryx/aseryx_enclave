@@ -234,8 +234,9 @@ impl NativeEngine {
     }
 
     /// Starts an appraisal of one file that also takes the layer 2 measures: the engine reads the file once more
-    /// after pass 2 and its result gains a `fitness` object. `label` names the column to measure, or none for the
-    /// label the engine detects; `sample_key` is the key the row sample is taken under.
+    /// after pass 2 and its result gains a `fitness` object. `label` names the column both layers take as the target
+    /// and layer 2 measures, or none for the label the engine detects; `sample_key` is the key the row sample is taken
+    /// under.
     ///
     /// # Errors
     ///
@@ -251,6 +252,9 @@ impl NativeEngine {
     ) -> Result<Run, EngineError> {
         let mut appraisal = native::Appraisal::new(file, format, salt, manifest_id)?;
         appraisal.set_pass_two_budget(self.limits.pass_two_budget_bytes)?;
+        if let Some(column) = label {
+            appraisal.set_target(column)?;
+        }
         appraisal.enable_fitness(label, sample_key)?;
         Ok(self.run(Inner::Appraisal(appraisal)))
     }

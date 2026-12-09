@@ -19,7 +19,7 @@ use std::path::PathBuf;
 
 const SAMPLE_KEY: u64 = 18_446_744_073_709_551_615;
 const RULES_HASH: &str =
-    "266687342171418593023287174146476364579357925660167638995875933466456311500";
+    "155808180164628991064971793386773663993861112505686753236368424906757404562";
 
 fn env_path(name: &str) -> PathBuf {
     PathBuf::from(
@@ -42,7 +42,7 @@ fn facts() -> JobFacts {
         job_id: Bytes32([0xd8; 32]),
         workload_identity: Bytes32([0xf6; 32]),
         family: "tabular".to_owned(),
-        rules_version: "v13.2".to_owned(),
+        rules_version: "0.14.0".to_owned(),
         token_id: "7".to_owned(),
         dataset: "0123456789abcdef0123456789abcdef".to_owned(),
         manifest_cid: "QmManifest".to_owned(),
@@ -108,7 +108,7 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
         &facts(),
         RULES_HASH,
         &engine,
-        "tabular_appraisal_r8",
+        "tabular_appraisal_r9",
         &proof(13),
         &envelope,
     )
@@ -181,7 +181,7 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
     let fitness: Value =
         serde_json::from_str(result["fitness"].as_str().expect("text")).expect("fitness");
     assert_eq!(fitness["sample_key"], SAMPLE_KEY.to_string());
-    assert_eq!(fitness["version"], 1);
+    assert_eq!(fitness["version"], 2);
     assert!(
         !result.to_string().contains("salt"),
         "a label field leaked into the result"
@@ -433,7 +433,7 @@ fn dispute_facts() -> DisputeFacts {
         dispute_id: "41".to_owned(),
         workload_identity: Bytes32([0xf6; 32]),
         family: "tabular".to_owned(),
-        rules_version: "v13.2".to_owned(),
+        rules_version: "0.14.0".to_owned(),
         token_id: "7".to_owned(),
         dataset: "0123456789abcdef0123456789abcdef".to_owned(),
         buyer: "0x1234567890abcdef1234567890abcdef12345678".to_owned(),
