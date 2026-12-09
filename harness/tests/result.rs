@@ -4,7 +4,7 @@
 mod common;
 
 use aseryx_enclave_harness::consent::{Bytes32, Uint256, result_digest};
-use aseryx_enclave_harness::engine::NativeEngine;
+use aseryx_enclave_harness::engine::{NativeEngine, Target};
 use aseryx_enclave_harness::error_code::ErrorCode;
 use aseryx_enclave_harness::keys::{ResultKey, verify_result_signature};
 use aseryx_enclave_harness::label::seal_label_with_iv;
@@ -67,7 +67,7 @@ fn engine_output() -> String {
             "csv",
             Some(&"ab".repeat(32)),
             Some("QmManifest"),
-            None,
+            Target::Detected,
             SAMPLE_KEY,
         )
         .expect("start");

@@ -6,7 +6,7 @@
 mod common;
 
 use aseryx_enclave_harness::consent::Bytes32;
-use aseryx_enclave_harness::engine::{EngineError, Limits, NativeEngine, Run};
+use aseryx_enclave_harness::engine::{EngineError, Limits, NativeEngine, Run, Target};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::process::Command;
@@ -176,21 +176,22 @@ fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
             .appraisal("comma-clean.csv", "csv", salt.as_deref(), manifest)
             .expect("start")
     };
-    let fitness = |label: Option<&str>| {
+    let fitness = |target: Target<'_>| {
         engine
             .appraisal_with_fitness(
                 "comma-clean.csv",
                 "csv",
                 salt.as_deref(),
                 manifest,
-                label,
+                target,
                 u64::MAX,
             )
             .expect("start")
     };
     let (plain_readings, plain) = read_over(plain(), &data).expect("plain");
-    let (unnamed_readings, unnamed) = read_over(fitness(None), &data).expect("unnamed");
-    let (named_readings, named) = read_over(fitness(Some("region")), &data).expect("named");
+    let (unnamed_readings, unnamed) = read_over(fitness(Target::Detected), &data).expect("unnamed");
+    let (named_readings, named) =
+        read_over(fitness(Target::Column("region")), &data).expect("named");
     assert_eq!(unnamed_readings, plain_readings);
     assert_eq!(named_readings, plain_readings + 1);
     let (plain, unnamed, named) = (json(&plain), json(&unnamed), json(&named));
@@ -208,6 +209,37 @@ fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
     assert_ne!(named["hashes"]["label_hash"], plain["hashes"]["label_hash"]);
 }
 
+/// A declined target keeps the score of an unnamed one, records the decline in the label and gives the fitness block no
+/// measures.
+#[test]
+fn a_declined_target_gives_the_no_label_column_block() {
+    let engine = module();
+    let data = std::fs::read(fixtures().join("goldens/comma-clean.csv")).expect("golden");
+    let appraise = |target: Target<'_>| {
+        let run = engine
+            .appraisal_with_fitness("comma-clean.csv", "csv", None, None, target, 7)
+            .expect("start");
+        json(&run_over(run, &data).expect("run"))
+    };
+    let unnamed = appraise(Target::Detected);
+    let declined = appraise(Target::Declined);
+    assert_eq!(declined["quality"], unnamed["quality"]);
+    for hash in ["plaintext_hash", "schema_hash", "rules_hash"] {
+        assert_eq!(declined["hashes"][hash], unnamed["hashes"][hash], "{hash}");
+    }
+    // The label records that the target was declined, and its hash covers that
+    assert_ne!(
+        declined["hashes"]["label_hash"],
+        unnamed["hashes"]["label_hash"]
+    );
+    assert_eq!(declined["fitness"]["error"], "no label column");
+    assert_eq!(declined["fitness"]["label"], Value::Null);
+    assert_eq!(declined["fitness"]["sample_key"], "7");
+    for measure in ["label_signal", "strongest_column", "separation_flag"] {
+        assert_eq!(declined["fitness"][measure], Value::Null, "{measure}");
+    }
+}
+
 /// A label that is not a column is refused by the engine as its own error, which ends the run.
 #[test]
 fn a_target_that_is_not_a_column_is_refused() {
@@ -219,7 +251,7 @@ fn a_target_that_is_not_a_column_is_refused() {
             "csv",
             None,
             None,
-            Some("no such column"),
+            Target::Column("no such column"),
             1,
         )
         .expect("start");
@@ -235,7 +267,14 @@ fn a_column_that_cannot_be_the_target_is_refused() {
     let engine = module();
     let data = std::fs::read(fixtures().join("goldens/comma-clean.csv")).expect("golden");
     let run = engine
-        .appraisal_with_fitness("comma-clean.csv", "csv", None, None, Some("amount"), 1)
+        .appraisal_with_fitness(
+            "comma-clean.csv",
+            "csv",
+            None,
+            None,
+            Target::Column("amount"),
+            1,
+        )
         .expect("start");
     match run_over(run, &data) {
         Err(EngineError::Module(message)) => {

@@ -97,6 +97,7 @@ unsafe extern "C" {
         column_len: usize,
         err: *mut Buffer,
     ) -> i32;
+    fn aseryx_appraisal_decline_target(handle: *mut RawAppraisal, err: *mut Buffer) -> i32;
     fn aseryx_appraisal_enable_fitness(
         handle: *mut RawAppraisal,
         label: *const u8,
@@ -334,6 +335,17 @@ impl Appraisal {
         unit_call(|err| unsafe {
             aseryx_appraisal_set_target(self.handle, column.as_ptr(), column.len(), err)
         })
+    }
+
+    /// Declines to name a target: the score is as without a choice, layer 2 measures nothing and the label says
+    /// `declined`. Call it before pass 1 ends.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Refused`] with the engine's message when a target was named or the call comes too late.
+    pub fn decline_target(&mut self) -> Result<(), Error> {
+        // SAFETY: `handle` is a live appraisal that only this value holds.
+        unit_call(|err| unsafe { aseryx_appraisal_decline_target(self.handle, err) })
     }
 
     /// Asks for the layer 2 measures: after pass 2 the appraisal reads the file once more and the finished JSON gains a
