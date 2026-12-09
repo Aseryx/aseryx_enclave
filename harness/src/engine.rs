@@ -38,12 +38,16 @@ pub enum EngineError {
     /// The engine reported an error of its own, for example a malformed label.
     #[error("the engine reported: {0}")]
     Module(String),
+    /// The engine refused the target column that was named: it is not a column of the file, or it cannot be a label.
+    #[error("the engine refused the target: {0}")]
+    TargetRefused(String),
 }
 
 impl From<native::Error> for EngineError {
     fn from(error: native::Error) -> Self {
         match error {
             native::Error::Refused(message) => Self::Module(message),
+            native::Error::TargetRefused(message) => Self::TargetRefused(message),
             other => Self::Host(other.to_string()),
         }
     }
