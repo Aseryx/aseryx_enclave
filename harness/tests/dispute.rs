@@ -13,7 +13,7 @@ use aseryx_enclave_harness::claim::{ClaimError, JobSource};
 use aseryx_enclave_harness::consent::{
     Address, Bytes32, DisputeJob, Domain, Uint256, result_digest,
 };
-use aseryx_enclave_harness::engine::NativeEngine;
+use aseryx_enclave_harness::engine::{NativeEngine, Target};
 use aseryx_enclave_harness::error_code::ErrorCode;
 use aseryx_enclave_harness::job::{
     ApiError, DisputeCheck, DisputeFitness, DisputeInputs, DisputeType, Evidence, Job, JobApi,
@@ -189,7 +189,7 @@ fn fitness_of(engine: &NativeEngine, plain: &[u8], label: &str, sample_key: u64)
                 "csv",
                 None,
                 None,
-                Some(label),
+                Target::Column(label),
                 sample_key,
             )
             .expect("start"),
@@ -501,7 +501,7 @@ fn a_label_dispute_with_a_stored_fitness_block_carries_the_rerun() {
     // the target first.
     let detected = feed(
         engine()
-            .appraisal_with_fitness("comma-clean.csv", "csv", None, None, None, key)
+            .appraisal_with_fitness("comma-clean.csv", "csv", None, None, Target::Detected, key)
             .expect("start"),
         &plain,
     );

@@ -20,6 +20,7 @@ use aseryx_enclave_harness::job::{
 };
 use aseryx_enclave_harness::keys::verify_result_signature;
 use aseryx_enclave_harness::label::{open_label, seal_label};
+use aseryx_enclave_harness::label_choice::LabelChoice;
 use aseryx_enclave_harness::lit::{KeyReleaser, LitError, SealedResponse};
 use aseryx_enclave_harness::manifest::Manifest;
 use aseryx_enclave_harness::metrics::Recorder;
@@ -47,7 +48,10 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 const KEY: [u8; 32] = [7; 32];
-const JOB: &str = "0xd828621b01841c9a5630937da5ffb06cf43417178bee1149d90b84ca148408fa";
+/// The job id that commits to the detected label with [`NONCE`]: keccak256("aseryx-label-choice-v1", NONCE, "detect"), as
+/// the API computes it.
+const JOB: &str = "0xb6775d2edd4e3e59955ecdac06d2251d97a73fb9fb0d35052be8e6002b091ad1";
+const NONCE: [u8; 32] = [0x5a; 32];
 const WORKLOAD: &str = "0xf6a7a4f67b3edf6d9d7c7098f9b514f53f263be0a4e32fbac2ee585d6972f20f";
 const DATASET: &str = "0123456789abcdef0123456789abcdef";
 const MANIFEST_CID: &str = "QmManifest";
@@ -378,7 +382,23 @@ fn appraisal_inputs(world: &World) -> JobInputs {
         family: "tabular".to_owned(),
         checks: Vec::new(),
         encrypted_label: None,
+        label_choice: Some(LabelChoice::Detect),
+        label_nonce: Some(Bytes32(NONCE)),
     }
+}
+
+/// An appraisal job whose consent's job id commits to `choice` with [`NONCE`], and the id the claim returns.
+fn choice_inputs(w: &World, choice: LabelChoice) -> (JobInputs, Bytes32) {
+    let id = choice.commitment(&Bytes32(NONCE)).expect("commitment");
+    let mut inputs = appraisal_inputs(w);
+    inputs.consent["jobId"] = json!(id.to_string());
+    inputs.label_choice = Some(choice);
+    (inputs, id)
+}
+
+fn run_choice(w: &World, choice: LabelChoice) -> Result<(), ErrorCode> {
+    let (inputs, id) = choice_inputs(w, choice);
+    run(w, Ok(inputs), |t| t.claim = Ok(id))
 }
 
 fn run(
@@ -637,6 +657,8 @@ fn threshold_inputs(w: &World, label_hash: &str, envelope: &str, texts: Vec<Stri
             })
             .collect(),
         encrypted_label: Some(envelope.to_owned()),
+        label_choice: None,
+        label_nonce: None,
     }
 }
 
@@ -972,6 +994,131 @@ fn inputs_that_disagree_with_the_consent_are_refused_before_a_key_is_released() 
             "{name}: a key was requested"
         );
     }
+}
+
+/// What the posted result of the last appraisal says about its label and layer 2 block.
+fn posted_label_and_fitness(w: &World) -> (Value, Value) {
+    let posted = w.posted.lock().expect("lock").clone();
+    let result = &posted.last().expect("a result was posted")["result"];
+    let label = open_label(result["encryptedLabel"].as_str().expect("envelope"), &KEY)
+        .expect("label opens under the dataset key");
+    let fitness =
+        serde_json::from_str(result["fitness"].as_str().expect("fitness text")).expect("fitness");
+    (serde_json::from_str(&label).expect("label"), fitness)
+}
+
+/// A job that commits to a named column appraises with that column as the target: layer 2 measures it and the label
+/// says the owner declared it.
+#[test]
+fn a_committed_column_is_the_target_of_both_layers() {
+    let w = world();
+    let choice = LabelChoice::Column {
+        column: "region".to_owned(),
+    };
+    assert_eq!(run_choice(&w, choice), Ok(()));
+    let (label, fitness) = posted_label_and_fitness(&w);
+    assert_eq!(fitness["label"], "region");
+    assert_eq!(fitness["error"], Value::Null);
+    assert_eq!(label["chosen_by"], "declared", "{label}");
+}
+
+/// A job that commits to no label declines the target: the label says so and layer 2 measures nothing.
+#[test]
+fn a_committed_none_declines_the_target() {
+    let w = world();
+    assert_eq!(run_choice(&w, LabelChoice::None), Ok(()));
+    let (label, fitness) = posted_label_and_fitness(&w);
+    assert_eq!(fitness["error"], "no label column");
+    assert_eq!(fitness["label"], Value::Null);
+    assert_eq!(label["chosen_by"], "declined", "{label}");
+    assert_eq!(label["label"], Value::Null, "{label}");
+}
+
+/// A job that commits to detection names no target: the label is the engine's, which for this file detects none, and
+/// layer 2 has no column to measure.
+#[test]
+fn a_committed_detect_leaves_the_target_to_the_engine() {
+    let w = world();
+    assert_eq!(run_choice(&w, LabelChoice::Detect), Ok(()));
+    let (label, fitness) = posted_label_and_fitness(&w);
+    assert_eq!(label["chosen_by"], "none", "{label}");
+    assert_eq!(label["detected_label"], Value::Null, "{label}");
+    assert_eq!(fitness["error"], "no label column");
+}
+
+/// A choice the job id does not commit to, a missing choice or nonce and a choice on a threshold job are each refused
+/// before a key is released.
+#[test]
+fn a_label_choice_the_job_id_does_not_commit_to_is_refused() {
+    type Mutation = Box<dyn Fn(&mut JobInputs)>;
+    fn column(name: &str) -> LabelChoice {
+        LabelChoice::Column {
+            column: name.to_owned(),
+        }
+    }
+    let mutations: Vec<(&str, Mutation)> = vec![
+        (
+            "another choice than the committed one",
+            Box::new(|i| i.label_choice = Some(LabelChoice::None)),
+        ),
+        (
+            "another column than the committed one",
+            Box::new(|i| i.label_choice = Some(column("amount"))),
+        ),
+        (
+            "another nonce",
+            Box::new(|i| i.label_nonce = Some(Bytes32([0x5b; 32]))),
+        ),
+        ("no choice", Box::new(|i| i.label_choice = None)),
+        ("no nonce", Box::new(|i| i.label_nonce = None)),
+        (
+            "neither",
+            Box::new(|i| {
+                i.label_choice = None;
+                i.label_nonce = None;
+            }),
+        ),
+        (
+            "a choice that is longer than the commitment takes",
+            Box::new(|i| i.label_choice = Some(column(&"a".repeat(250)))),
+        ),
+    ];
+    for (name, mutate) in mutations {
+        let w = world();
+        let mut inputs = appraisal_inputs(&w);
+        mutate(&mut inputs);
+        assert_eq!(
+            run(&w, Ok(inputs), |_| {}),
+            Err(ErrorCode::KeyDenied),
+            "{name}"
+        );
+        assert!(
+            w.released.lock().expect("lock").is_empty(),
+            "{name}: a key was requested"
+        );
+    }
+}
+
+/// A column with no name is refused even when the job id is the hash of its text, which a lax check would accept.
+#[test]
+fn a_column_with_no_name_is_refused_though_the_job_id_hashes_its_text() {
+    use sha3::{Digest, Keccak256};
+    let w = world();
+    let mut inputs = appraisal_inputs(&w);
+    let mut hasher = Keccak256::new();
+    hasher.update(b"aseryx-label-choice-v1");
+    hasher.update(NONCE);
+    hasher.update(b"column:");
+    let id = Bytes32(hasher.finalize().into());
+    inputs.consent["jobId"] = json!(id.to_string());
+    inputs.label_choice = Some(LabelChoice::Column {
+        column: String::new(),
+    });
+    assert_eq!(
+        run(&w, Ok(inputs), |t| t.claim = Ok(id)),
+        Err(ErrorCode::KeyDenied)
+    );
+    assert!(w.released.lock().expect("lock").is_empty());
 }
 
 /// Tampered chunks, a missing chunk and an API that does not answer each stop the job with their code.

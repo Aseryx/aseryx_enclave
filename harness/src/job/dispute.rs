@@ -13,6 +13,7 @@ use super::{Services, read, release_key};
 use crate::check::parse_check;
 use crate::claim::Claimed;
 use crate::consent::{Address, Bytes32, DisputeJob};
+use crate::engine::Target;
 use crate::error_code::ErrorCode;
 use crate::label::open_label;
 use crate::manifest::Manifest;
@@ -288,7 +289,7 @@ fn fitness_rerun(
             &manifest.file_type,
             None,
             None,
-            Some(&stored.label),
+            Target::Column(&stored.label),
             stored.checked_key()?,
         ),
         ErrorCode::AppraiseFailed,

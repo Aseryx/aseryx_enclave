@@ -6,6 +6,7 @@ use aseryx_enclave_harness::api::{ApiClient, ApiJobSource};
 use aseryx_enclave_harness::claim::{ClaimError, JobSource};
 use aseryx_enclave_harness::consent::Bytes32;
 use aseryx_enclave_harness::job::{ApiError, DisputeType, Job, JobApi, JobInputs, JobKind};
+use aseryx_enclave_harness::label_choice::LabelChoice;
 use aseryx_enclave_harness::runtime_data::RuntimeData;
 use base64::Engine;
 use common::serve_once;
@@ -201,6 +202,14 @@ fn the_apis_job_responses_parse_as_job_inputs() {
     assert_eq!(appraisal.kind, JobKind::Appraisal);
     assert!(appraisal.checks.is_empty());
     assert_eq!(appraisal.encrypted_label, None);
+    // The job id of the consent is the commitment to the choice and nonce the response carries
+    let choice = appraisal.label_choice.as_ref().expect("a label choice");
+    let nonce = appraisal.label_nonce.expect("a label nonce");
+    assert_eq!(*choice, LabelChoice::Detect);
+    assert_eq!(
+        choice.commitment(&nonce).map(|id| id.to_string()),
+        appraisal.consent["jobId"].as_str().map(str::to_owned)
+    );
     let threshold: JobInputs =
         serde_json::from_str(&fixture("job-response-threshold.json")).expect("threshold");
     assert_eq!(threshold.kind, JobKind::Threshold);
@@ -216,6 +225,10 @@ fn the_apis_job_responses_parse_as_job_inputs() {
         check.allowed_failure_permille
     );
     assert!(threshold.encrypted_label.is_some());
+    assert_eq!(
+        (threshold.label_choice, threshold.label_nonce),
+        (None, None)
+    );
     assert_eq!(threshold.dataset, "0123456789abcdef0123456789abcdef");
 }
 

@@ -49,6 +49,17 @@ impl From<native::Error> for EngineError {
     }
 }
 
+/// The column both layers take as the target of an appraisal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Target<'a> {
+    /// The label the engine detects.
+    Detected,
+    /// The named column.
+    Column(&'a str),
+    /// No target: the label is declined and layer 2 measures nothing.
+    Declined,
+}
+
 /// The limits of one engine.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
@@ -234,28 +245,36 @@ impl NativeEngine {
     }
 
     /// Starts an appraisal of one file that also takes the layer 2 measures: the engine reads the file once more
-    /// after pass 2 and its result gains a `fitness` object. `label` names the column both layers take as the target
-    /// and layer 2 measures, or none for the label the engine detects; `sample_key` is the key the row sample is taken
-    /// under.
+    /// after pass 2 and its result gains a `fitness` object. `target` names the column both layers take as the target
+    /// and layer 2 measures, the label the engine detects, or none at all; `sample_key` is the key the row sample is
+    /// taken under.
     ///
     /// # Errors
     ///
-    /// [`EngineError::Module`] if the engine refuses an argument, including a label that is not a column.
+    /// [`EngineError::Module`] if the engine refuses an argument, including a target that is not a column.
     pub fn appraisal_with_fitness(
         &self,
         file: &str,
         format: &str,
         salt: Option<&str>,
         manifest_id: Option<&str>,
-        label: Option<&str>,
+        target: Target<'_>,
         sample_key: u64,
     ) -> Result<Run, EngineError> {
         let mut appraisal = native::Appraisal::new(file, format, salt, manifest_id)?;
         appraisal.set_pass_two_budget(self.limits.pass_two_budget_bytes)?;
-        if let Some(column) = label {
-            appraisal.set_target(column)?;
-        }
-        appraisal.enable_fitness(label, sample_key)?;
+        let column = match target {
+            Target::Detected => None,
+            Target::Column(column) => {
+                appraisal.set_target(column)?;
+                Some(column)
+            }
+            Target::Declined => {
+                appraisal.decline_target()?;
+                None
+            }
+        };
+        appraisal.enable_fitness(column, sample_key)?;
         Ok(self.run(Inner::Appraisal(appraisal)))
     }
 

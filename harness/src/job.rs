@@ -10,9 +10,10 @@ use crate::chain::ChainReader;
 use crate::check::parse_check;
 use crate::claim::{Claimed, JobSource, claim_job};
 use crate::consent::{AppraisalJob, Bytes32, Domain, ThresholdJob, Uint256};
-use crate::engine::{NativeEngine, Run};
+use crate::engine::{NativeEngine, Run, Target};
 use crate::error_code::ErrorCode;
 use crate::label::{open_label, seal_label};
+use crate::label_choice::LabelChoice;
 use crate::lit::{KeyReleaser, open_attested_response};
 use crate::manifest::Manifest;
 use crate::metrics::{Recorder, Stage};
@@ -78,6 +79,12 @@ pub struct JobInputs {
     /// Threshold jobs: the data label's envelope under the dataset key.
     #[serde(default)]
     pub encrypted_label: Option<String>,
+    /// Appraisal jobs: the owner's label choice, which the consent's job id commits to with `label_nonce`.
+    #[serde(default)]
+    pub label_choice: Option<LabelChoice>,
+    /// Appraisal jobs: the 32 random bytes the job id commits to the label choice with.
+    #[serde(default)]
+    pub label_nonce: Option<Bytes32>,
 }
 
 /// What the API's `job` action returns: the inputs of a dataset job, or of a dispute.
@@ -184,6 +191,8 @@ struct Verified {
     facts: JobFacts,
     manifest: Manifest,
     label_hash: Option<String>,
+    /// An appraisal job's label choice, which its job id commits to; detection for a threshold job.
+    label_choice: LabelChoice,
 }
 
 /// The checks the API listed are the checks the owner signed, in the owner's order: each check's text hashes to the
@@ -275,6 +284,7 @@ fn verify_consent(
     if inputs.kind == JobKind::Threshold {
         check_specs(inputs, &checks)?;
     }
+    let label_choice = committed_choice(inputs, &job_id)?;
     let record = read(
         services.chain.get_dataset(&token_id, dataset.as_str()),
         ErrorCode::FetchFailed,
@@ -316,7 +326,22 @@ fn verify_consent(
         facts,
         manifest,
         label_hash,
+        label_choice,
     })
+}
+
+/// The label choice the consent's job id commits to. An appraisal job must carry a choice and its nonce, and the job id
+/// must be their commitment; a threshold job carries neither and takes the detected label.
+fn committed_choice(inputs: &JobInputs, job_id: &Bytes32) -> Result<LabelChoice, ErrorCode> {
+    match (inputs.kind, &inputs.label_choice, &inputs.label_nonce) {
+        (JobKind::Threshold, None, None) => Ok(LabelChoice::Detect),
+        (JobKind::Appraisal, Some(choice), Some(nonce))
+            if choice.commitment(nonce).as_ref() == Some(job_id) =>
+        {
+            Ok(choice.clone())
+        }
+        _ => Err(ErrorCode::KeyDenied),
+    }
 }
 
 /// A token for the claimed job's runtime data that the API still accepts. The API refuses a token older than its limit,
@@ -391,7 +416,11 @@ fn appraise(
             &manifest.file_type,
             Some(&hex::encode(salt)),
             Some(&verified.facts.manifest_cid),
-            None,
+            match &verified.label_choice {
+                LabelChoice::Detect => Target::Detected,
+                LabelChoice::None => Target::Declined,
+                LabelChoice::Column { column } => Target::Column(column),
+            },
             u64::from_be_bytes(sample_key),
         ),
         ErrorCode::AppraiseFailed,
