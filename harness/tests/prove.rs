@@ -294,15 +294,16 @@ fn proofs_are_randomised() {
     assert!(verifies(APPRAISAL, &b.text, &b.public_signals));
 }
 
-/// A circuit that is not pinned, a file that is not the pinned one and an artifact that cannot be fetched are refused.
+/// A circuit that is not pinned (here the retired revision 8), a file that is not the pinned one and an artifact that
+/// cannot be fetched are refused.
 #[test]
 fn unpinned_circuits_and_files_that_differ_from_their_pin_are_refused() {
     let (appraisal, _) = witnesses();
     let src = source();
     let witness = appraisal["witness"].to_string();
     assert_eq!(
-        prover(&src).try_prove("tabular_appraisal_r9", &witness),
-        Err(ProveFailure::Unpinned("tabular_appraisal_r9".to_owned()))
+        prover(&src).try_prove("tabular_appraisal_r8", &witness),
+        Err(ProveFailure::Unpinned("tabular_appraisal_r8".to_owned()))
     );
     for field in ["wasm", "zkey", "verificationKey"] {
         let mut pins = parse_pins(PINS).expect("pins");
@@ -324,6 +325,21 @@ fn unpinned_circuits_and_files_that_differ_from_their_pin_are_refused() {
         ArkProver::new(parse_pins(PINS).expect("pins"), &empty).try_prove(APPRAISAL, &witness),
         Err(ProveFailure::Fetch)
     );
+}
+
+/// No pinned file of any circuit is a placeholder: every hash is set. It fails while a pin still holds zeros.
+#[test]
+fn no_pinned_hash_is_a_placeholder() {
+    let pins = parse_pins(PINS).expect("pins");
+    for (name, pin) in &pins {
+        for (field, hash) in [
+            ("wasm", pin.wasm),
+            ("zkey", pin.zkey),
+            ("verificationKey", pin.verification_key),
+        ] {
+            assert_ne!(hash, [0u8; 32], "{name} {field} is a placeholder");
+        }
+    }
 }
 
 /// Witnesses that are not objects of non-negative integers, or that do not fit the field, are refused.
@@ -516,12 +532,14 @@ fn inputs_that_do_not_match_the_circuit_are_refused() {
     }
 }
 
-/// The verification key hash of each production circuit row (`public.circuit.verification_key_hash`, read 2026-12-01).
-/// The API hashes the raw bytes of `verification_key.json` with SHA-256, as the pins do.
+/// The verification key hash of each production circuit row (`public.circuit.verification_key_hash`, read 2026-12-01
+/// for the threshold circuits). The API hashes the raw bytes of `verification_key.json` with SHA-256, as the pins do.
+/// PLACEHOLDER: the `tabular_appraisal_r9` row is all zeros until the circuit is registered and its hash is read from
+/// the row; the test below fails until then, and the row must not take another circuit's hash.
 const PRODUCTION_ROWS: [(&str, &str); 6] = [
     (
         "tabular_appraisal_r9",
-        "3430a45238b2c8eb3d2afa4fadfe24cb51c11c9f6c8d378fa4e063b0a8cda06d",
+        "0000000000000000000000000000000000000000000000000000000000000000",
     ),
     (
         "threshold_r2_c1",
