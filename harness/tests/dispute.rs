@@ -158,7 +158,7 @@ fn evidence_of(plain: &[u8], label: &str) -> Delivered {
 fn consent(evidence_hash: &Bytes32) -> Value {
     json!({
         "disputeId": "41", "tokenId": "7", "dataset": DATASET, "buyer": BUYER,
-        "evidenceHash": evidence_hash.to_string(), "family": "tabular", "rulesVersion": "v13.2",
+        "evidenceHash": evidence_hash.to_string(), "family": "tabular", "rulesVersion": "0.14.0",
         "workloadIdentity": WORKLOAD, "jobId": JOB,
         "minBootloaderSvn": 10, "minTeeSvn": 0, "minSnpSvn": 23, "minMicrocodeSvn": 84, "expiresAt": "1795556000",
     })
@@ -376,7 +376,7 @@ fn run_on_disk(
         domain: domain(),
         memory_gb: 4,
         parallel_fetches: 3,
-        appraisal_circuit: "tabular_appraisal_r8",
+        appraisal_circuit: "tabular_appraisal_r9",
         metrics: &metrics,
     };
     let outcome = run_job(&services);
@@ -489,17 +489,17 @@ fn a_label_dispute_with_a_stored_fitness_block_carries_the_rerun() {
     let (ev, _, hash, _, plain) = honest();
     let key = 18_446_744_073_709_551_615_u64;
     let mut input = inputs(&ev, &hash, DisputeType::LabelMismatch);
-    input.fitness = Some(stored_fitness("amount", &key.to_string()));
+    input.fitness = Some(stored_fitness("region", &key.to_string()));
     let r = run(input, Ok(()), ev.blobs.clone());
     assert_eq!(r.outcome, Ok(()));
     let body = &r.posted[0];
     let result = &body["result"];
     assert_eq!(result["labelHash"], hash);
-    let expected = fitness_of(&engine(), &plain, "amount", key);
+    let expected = fitness_of(&engine(), &plain, "region", key);
     assert_eq!(result["fitness"], expected.as_str());
     let block: Value = serde_json::from_str(&expected).expect("json");
     assert_eq!(block["sample_key"], key.to_string());
-    assert_eq!(block["label"], "amount");
+    assert_eq!(block["label"], "region");
     assert!(signature_verifies(body));
     assert_eq!(r.released.len(), 1);
 }
@@ -511,7 +511,7 @@ fn the_fitness_rerun_follows_the_stored_sample_key() {
     let mut blocks = Vec::new();
     for key in ["0", "7"] {
         let mut input = inputs(&ev, &hash, DisputeType::LabelMismatch);
-        input.fitness = Some(stored_fitness("amount", key));
+        input.fitness = Some(stored_fitness("region", key));
         let r = run(input, Ok(()), ev.blobs.clone());
         assert_eq!(r.outcome, Ok(()), "{key}");
         let text = r.posted[0]["result"]["fitness"]
@@ -850,7 +850,7 @@ fn a_dispute_that_disagrees_with_its_consent_is_refused_before_a_key_is_released
         (
             "a fitness input on a threshold dispute",
             DisputeInputs {
-                fitness: Some(stored_fitness("amount", "5")),
+                fitness: Some(stored_fitness("region", "5")),
                 ..threshold_dispute.clone()
             },
         ),
