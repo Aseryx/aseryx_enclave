@@ -294,7 +294,7 @@ fn proofs_are_randomised() {
     assert!(verifies(APPRAISAL, &b.text, &b.public_signals));
 }
 
-/// A circuit that is not pinned (here the retired revision 8), a file that is not the pinned one and an artifact that
+/// A circuit that is not pinned (here one that was never built), a file that is not the pinned one and an artifact that
 /// cannot be fetched are refused.
 #[test]
 fn unpinned_circuits_and_files_that_differ_from_their_pin_are_refused() {
@@ -302,8 +302,10 @@ fn unpinned_circuits_and_files_that_differ_from_their_pin_are_refused() {
     let src = source();
     let witness = appraisal["witness"].to_string();
     assert_eq!(
-        prover(&src).try_prove("tabular_appraisal_r8", &witness),
-        Err(ProveFailure::Unpinned("tabular_appraisal_r8".to_owned()))
+        prover(&src).try_prove("tabular_appraisal_unpinned", &witness),
+        Err(ProveFailure::Unpinned(
+            "tabular_appraisal_unpinned".to_owned()
+        ))
     );
     for field in ["wasm", "zkey", "verificationKey"] {
         let mut pins = parse_pins(PINS).expect("pins");
