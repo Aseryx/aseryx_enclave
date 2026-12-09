@@ -54,7 +54,7 @@ fn the_required_settings_alone_give_the_defaults() {
     let config = read(&[], &[]).expect("config");
     assert_eq!(config.sidecar_url, "http://localhost:8080");
     assert_eq!(config.maa_endpoint, "sharedeus.eus.attest.azure.net");
-    assert_eq!(config.appraisal_circuit, "tabular_appraisal_r8");
+    assert_eq!(config.appraisal_circuit, "tabular_appraisal_r9");
     assert_eq!(config.cache_dir.to_str(), Some("/var/lib/enclave/cache"));
     assert_eq!(config.parallel_fetches, 8);
     assert_eq!(config.engine_deadline, Duration::from_secs(6 * 3600));
@@ -91,7 +91,7 @@ fn given_settings_replace_the_defaults() {
         &[
             ("ENCLAVE_SIDECAR_URL", "http://127.0.0.1:9000/x"),
             ("ENCLAVE_MAA_ENDPOINT", "sharedweu.weu.attest.azure.net"),
-            ("ENCLAVE_APPRAISAL_CIRCUIT", "tabular_appraisal_r8"),
+            ("ENCLAVE_APPRAISAL_CIRCUIT", "tabular_appraisal_r9"),
             ("ENCLAVE_CACHE_DIR", "/c"),
             ("ENCLAVE_PARALLEL_FETCHES", "64"),
             ("ENCLAVE_ENGINE_DEADLINE_SECS", "90"),
@@ -101,7 +101,7 @@ fn given_settings_replace_the_defaults() {
     .expect("config");
     assert_eq!(config.sidecar_url, "http://127.0.0.1:9000/x");
     assert_eq!(config.maa_endpoint, "sharedweu.weu.attest.azure.net");
-    assert_eq!(config.appraisal_circuit, "tabular_appraisal_r8");
+    assert_eq!(config.appraisal_circuit, "tabular_appraisal_r9");
     assert_eq!(config.cache_dir.to_str(), Some("/c"));
     assert_eq!(config.parallel_fetches, 64);
     assert_eq!(config.engine_deadline, Duration::from_secs(90));
