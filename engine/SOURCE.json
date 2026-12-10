@@ -1,10 +1,10 @@
 {
   "repository": "https://github.com/Aseryx/aseryx_engine",
-  "commit": "46baac4872e447c75d14a5b5b69a627302458d4f",
-  "version": "0.19.0",
-  "build": "ci/check-library.sh on ubuntu-24.04 (x86_64 Linux): the static library of the aseryx-engine-ffi crate built twice and compared, then strip --strip-debug; the file is the release asset libaseryx_engine_ffi-0.19.0-x86_64-unknown-linux-gnu.a, and engine/libaseryx_engine_ffi.a.build.txt is its build record",
+  "commit": "343e1ab21d33747420dce189a8960650f3132744",
+  "version": "0.19.1",
+  "build": "ci/check-library.sh on ubuntu-24.04 (x86_64 Linux): the static library of the aseryx-engine-ffi crate built twice and compared, then strip --strip-debug; the file is the release asset libaseryx_engine_ffi-0.19.1-x86_64-unknown-linux-gnu.a, and engine/libaseryx_engine_ffi.a.build.txt is its build record",
   "note": "The engine the workload links. The harness starts only when ENCLAVE_ENGINE_SHA256 equals the SHA-256 of this library.",
   "files": {
-    "libaseryx_engine_ffi.a": "4e00c3fc0eff41a3c4fccd96d92619286ca0e6cfbb64ed9f553d517f298f876b"
+    "libaseryx_engine_ffi.a": "0f79d23e1586d58f11bcbc70f760956c0ce52f1f4d61ca9d83f7824e55bc6ff3"
   }
 }
