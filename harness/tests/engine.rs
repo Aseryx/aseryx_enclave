@@ -90,7 +90,7 @@ fn the_engine_reports_the_pinned_rules() {
             info.rules_version.as_str(),
             info.rules_hash.as_str()
         ),
-        ("0.19.0", "tabular", "tabular_0.14", "0.14.0", RULES_HASH)
+        ("0.19.1", "tabular", "tabular_0.14", "0.14.0", RULES_HASH)
     );
 }
 
