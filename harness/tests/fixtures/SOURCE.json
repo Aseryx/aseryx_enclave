@@ -39,37 +39,37 @@
     {
       "file": "job-response-appraisal.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-appraisal.json, written by tests/attested-appraisal/handler.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "a4be211",
+      "sourceCommit": "ef09ffc",
       "sha256": "f5b27773b6dced0296d985b0e8bdad6101ae3e1a43e6193b2470cd9100a181de"
     },
     {
       "file": "label-choice-vectors.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/label-choice-vectors.json, the same file; its tests pin the digests with ethers, this repository's with sha3",
-      "sourceCommit": "a1a8a4d",
+      "sourceCommit": "06a7e97",
       "sha256": "c55ada8fdec3e3993eebd4fa5cf73091ac56dddcd5b2436ad9c18ffc9a86adce"
     },
     {
       "file": "job-response-threshold.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-threshold.json, written by tests/attested-appraisal/handler.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "a4be211",
+      "sourceCommit": "ef09ffc",
       "sha256": "6ac30b2fa12eed73a15da09aa12ca535e890dc5fb3a62b200af2fe1fb9c1c90f"
     },
     {
       "file": "job-response-dispute-label.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-dispute-label.json, written by tests/attested-appraisal/dispute.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "79cbb27",
+      "sourceCommit": "8363480",
       "sha256": "9ac6967ed4200471985b21eaea4e40c1a26c0c275bb5565433185cd0328e8c49"
     },
     {
       "file": "job-response-dispute-threshold.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-dispute-threshold.json, written by tests/attested-appraisal/dispute.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "79cbb27",
+      "sourceCommit": "8363480",
       "sha256": "8442176ef849dd2687e5168c89a49e87e17ee22c7496ab115b0c522c92a69169"
     },
     {
       "file": "job-response-dispute-label-fitness.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-dispute-label-fitness.json, written by tests/attested-appraisal/dispute.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "79cbb27",
+      "sourceCommit": "8363480",
       "sha256": "ae60a2f8f3a67776f68250b1ca8424afba3d9418fcb24b533cb1e40422b933b2"
     }
   ]
