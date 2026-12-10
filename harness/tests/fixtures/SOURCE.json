@@ -57,20 +57,20 @@
     {
       "file": "job-response-dispute-label.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-dispute-label.json, written by tests/attested-appraisal/dispute.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "b1f17cc",
-      "sha256": "b21e887c3267c25bd8b23fc32e68a988e637b202b91ab7b93e8f1c57f79354c9"
+      "sourceCommit": "79cbb27",
+      "sha256": "9ac6967ed4200471985b21eaea4e40c1a26c0c275bb5565433185cd0328e8c49"
     },
     {
       "file": "job-response-dispute-threshold.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-dispute-threshold.json, written by tests/attested-appraisal/dispute.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "b1f17cc",
-      "sha256": "e21113bded9cbade47414940cd6a478c577ec53c233b99944523c0ad725f6132"
+      "sourceCommit": "79cbb27",
+      "sha256": "8442176ef849dd2687e5168c89a49e87e17ee22c7496ab115b0c522c92a69169"
     },
     {
       "file": "job-response-dispute-label-fitness.json",
       "source": "aseryx_api supabase/functions/tests/fixtures/attested/job-response-dispute-label-fitness.json, written by tests/attested-appraisal/dispute.test.ts with ASERYX_UPDATE_FIXTURES=1",
-      "sourceCommit": "84bde46",
-      "sha256": "c60ba0e80030e9d596686dcb0fd62cf9cfd4e4230c467a8b4e05738211d2f56e"
+      "sourceCommit": "79cbb27",
+      "sha256": "ae60a2f8f3a67776f68250b1ca8424afba3d9418fcb24b533cb1e40422b933b2"
     }
   ]
 }

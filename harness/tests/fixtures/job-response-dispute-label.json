@@ -9,7 +9,7 @@
     "buyer": "0x1563915e194d8cfba1943570603f7606a3115508",
     "evidenceHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
     "family": "tabular",
-    "rulesVersion": "v12.0",
+    "rulesVersion": "0.14.0",
     "workloadIdentity": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
     "jobId": "0x0000000000000000000000000000000000000000000000000000000000000005",
     "minBootloaderSvn": 10,
