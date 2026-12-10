@@ -8,7 +8,7 @@
     "manifestCid": "QmManifest",
     "plaintextHash": "0x883e742392eaff8c4f9c5b386e11664009ececf7074271b994e075bc440f35da",
     "family": "tabular",
-    "rulesVersion": "v13.2",
+    "rulesVersion": "0.14.0",
     "workloadIdentity": "0xdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
     "jobId": "0x836feb8b38845072cb1a58d751fb7965a75e0e7a7b4b425d8d5f85e06e24fbab",
     "minBootloaderSvn": 10,
