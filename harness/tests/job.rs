@@ -588,7 +588,7 @@ fn an_appraisal_job_posts_a_signed_result() {
     assert_eq!(result["plaintextHash"], w.record.plaintext_hash.to_string());
     assert_eq!(
         result["rulesHash"],
-        "155808180164628991064971793386773663993861112505686753236368424906757404562"
+        "446853959943096835207128143533848616267187526827839981397548190560462213415"
     );
     assert!(posted_signature_verifies(body, result));
     assert_eq!(result["v"], 3);
