@@ -203,8 +203,15 @@ fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
     for measure in ["label_signal", "strongest_column", "separation_flag"] {
         assert_eq!(unnamed["fitness"][measure], Value::Null, "{measure}");
     }
-    assert_eq!(named["fitness"]["version"], 2);
+    assert_eq!(named["fitness"]["version"], 3);
     assert_eq!(named["fitness"]["label"], "region");
+    // The label signal carries the engine's reading with chance at 0: max(0, 2 x AUC - 1) in parts per million
+    let signal = &named["fitness"]["label_signal"];
+    let auc = signal["auc_ppm"].as_i64().expect("auc_ppm");
+    assert_eq!(
+        signal["signal_ppm"].as_i64().expect("signal_ppm"),
+        (2 * auc - 1_000_000).max(0)
+    );
     assert_eq!(named["fitness"]["sample_key"], u64::MAX.to_string());
     assert_ne!(named["hashes"]["label_hash"], plain["hashes"]["label_hash"]);
 }
