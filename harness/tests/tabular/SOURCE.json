@@ -1,29 +1,29 @@
 {
-  "source": "aseryx_engine tests/fixtures/tabular (goldens/ and the *.witness.json files) at tag v0.19.0 (commit 46baac4872e447c75d14a5b5b69a627302458d4f), as vendored in aseryx_zk_server tests/fixtures/tabular_0.14 (commit 3ec73fd); synthetic test data, no personal data",
+  "source": "aseryx_engine tests/fixtures/tabular (goldens/ and the *.witness.json files, from circuit/) at tag v0.22.0 (commit b6ef63bb21abfcd2e695cf98ae0c64060b076fdd); synthetic test data, no personal data",
   "files": [
     {
       "file": "bom-crlf.csv.witness.json",
-      "sha256": "79a165db5533b207300f36a10187fdaa215bd7d427cc2e49061bae00b3bf3933"
+      "sha256": "ba105f6ab31539c42da885a456be9cdeb4aee69293d0bbd833a110c674cb660d"
     },
     {
       "file": "coarse-survey.csv.witness.json",
-      "sha256": "8329cc6a0e53f0984944756dccb59e9b2c83acf11c08fecc41d16b5d5d47f890"
+      "sha256": "c6faa6bfc7538dd5a6918d658b2fa137372046f44f40d49e02c7a3fb011b5a0b"
     },
     {
       "file": "comma-clean.csv.witness.json",
-      "sha256": "0cf366798eaed2d8fb495c010c5216d287362771b47023c958884b25e2e0f73c"
+      "sha256": "a57f32bf4ea3ae17b3ef13f62aa58d1dec53c0240ece0f0c8857fb83ba6b00ae"
     },
     {
       "file": "defects.csv.witness.json",
-      "sha256": "cbfb3000797d1609b2a770d4e51abd689cdace245e0e385db63a51021c57fe1a"
+      "sha256": "d576e9f38a10a1ee27015e0f0123d53087f35358b819e579ec5129134c56c60b"
     },
     {
       "file": "empty-and-placeholders.csv.witness.json",
-      "sha256": "39b4be47570d724f1dfe5b86f3cbdc204a73835d7445d866582523aa083b6e52"
+      "sha256": "230eb70925b75b87960d7686db39ccf09ba52b7bdad43cc6ec460a968f80fdd3"
     },
     {
       "file": "formats.csv.witness.json",
-      "sha256": "05d4ec1b9a0cef7535f361f8054b61c5417fa0af62a74cd626e6c80bccfb00fd"
+      "sha256": "1a576cb91eb186928431a5b7533decdc72b69e00dd23db01854fcf33bb2e9e7f"
     },
     {
       "file": "goldens/bom-crlf.csv",
@@ -47,7 +47,7 @@
     },
     {
       "file": "goldens/expected.json",
-      "sha256": "3fe5146237f57ff454b09342a58aa77ee5b830d0318809cd17bc081ee807160d"
+      "sha256": "052ce0f62ec6cb31fd0bd1cec79c418135d4a9f299b813f82e690de0a7cfb409"
     },
     {
       "file": "goldens/formats.csv",
@@ -95,43 +95,43 @@
     },
     {
       "file": "nested.json.witness.json",
-      "sha256": "271d678d0f56ef58f3840369a8c895e837e034da3012ebb376bb9f86057fe82f"
+      "sha256": "200f35b2503e3ad382d0b9cd8696a93413782ec9c04974044e064498e38d3f44"
     },
     {
       "file": "pipe.txt.witness.json",
-      "sha256": "5baf93a0c02e5350e1c1040287f687d4761fc77eb7eb315cdf32cf07fefec8b2"
+      "sha256": "072bcf57aff2cfc36f4e5c846386623652384bf7dc6ed5ce36b07b047936408f"
     },
     {
       "file": "quoted-multiline.csv.witness.json",
-      "sha256": "637dbc1ea0f13a287fe1fe6a3e67f7bc23179b42f0b290e7aad9f177c2ff008e"
+      "sha256": "804612136c6383f743265c50916d2086bfd0903067357fb16cb7169abd58314b"
     },
     {
       "file": "ragged.csv.witness.json",
-      "sha256": "38e9e077a8291ccc054b47cc16905dbd48e0bd243db58044f4b906a4e49bfc0d"
+      "sha256": "8fca66e189fb2976963cdc2791148bcb5c1b71cbbae96b57cd038f976a3ccc5f"
     },
     {
       "file": "records.jsonl.witness.json",
-      "sha256": "a43ffa431595e47e391618b6dea497e9520f5ab02446f3e6086fc0162514b1c0"
+      "sha256": "eeeb335d87b0f9c85a8c77747104e04b7173146a0da9147ea770360d7fb38611"
     },
     {
       "file": "repeated-header.csv.witness.json",
-      "sha256": "16748449ae84da7a2ca62d385d54090b0a200d71ac978e78222e44e3cbdf9df8"
+      "sha256": "6019dd9c4a8fad52f2b09e5554cbdfbd4ad648ffd99a1877fa2429c1bf8e201c"
     },
     {
       "file": "semicolon-decimal-comma.csv.witness.json",
-      "sha256": "03fdd1b442706872c65ad6316786e43c824c704bf62cb1056f5b72045654d656"
+      "sha256": "e023d5a679bf9b1e6416f206f82e9f616adf9fa7743dcba7ffaf4648ec5808e0"
     },
     {
       "file": "tab.tsv.witness.json",
-      "sha256": "8558c456e8d224c8858ebcb99d5ee078390c56a2dd0ffbc21266f745f6d3d3c3"
+      "sha256": "d1efc2b49f7bd26701907f30139bd8bb708661eab06ce9035038105b141ad3a1"
     },
     {
       "file": "uuid-copies.csv.witness.json",
-      "sha256": "1af9cfad27c908748008f76306ee87aeab992484d5899b83ddb727328b0e49dc"
+      "sha256": "126312a6d07091639ac7475874a1a6c38c8cf54516f9a505a75ef0ddd678de28"
     },
     {
       "file": "windows-1252.csv.witness.json",
-      "sha256": "b92db22f49ccc703f441eaf9500fd9ffa3d3dd449309a58cb57595f692780593"
+      "sha256": "8e6b525b341c909677c846822a0d94ffeffecda148b1d03ef911d9584a4ef6cc"
     }
   ]
 }
