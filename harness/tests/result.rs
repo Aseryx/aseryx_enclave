@@ -181,7 +181,7 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
     let fitness: Value =
         serde_json::from_str(result["fitness"].as_str().expect("text")).expect("fitness");
     assert_eq!(fitness["sample_key"], SAMPLE_KEY.to_string());
-    assert_eq!(fitness["version"], 3);
+    assert_eq!(fitness["version"], 4);
     assert!(
         !result.to_string().contains("salt"),
         "a label field leaked into the result"
