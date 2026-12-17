@@ -176,17 +176,6 @@ pub fn appraisal_result(
             .ok_or(ResultError::Engine("witness count"))?;
         counts.insert(name.to_owned(), json!(value));
     }
-    let notes = engine["quality"]["flags"]
-        .as_array()
-        .ok_or(ResultError::Engine("quality flags"))?;
-    let notes: Vec<Value> = notes
-        .iter()
-        .map(|n| {
-            n.as_str()
-                .map(|s| json!(s))
-                .ok_or(ResultError::Engine("quality flag"))
-        })
-        .collect::<Result<_, _>>()?;
     let mut object = with_engine(base(facts, "appraisal"), facts);
     object.insert("rulesHash".into(), json!(rules_hash));
     object.insert("circuitName".into(), json!(circuit_name));
@@ -201,7 +190,6 @@ pub fn appraisal_result(
         "labelHash".into(),
         json!(text(&engine["hashes"]["label_hash"], "label hash")?),
     );
-    object.insert("qualityNotes".into(), Value::Array(notes));
     object.insert("fitness".into(), json!(fitness_text(engine_json)?));
     Ok(Value::Object(object))
 }
