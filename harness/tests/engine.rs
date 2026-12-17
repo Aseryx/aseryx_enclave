@@ -205,7 +205,7 @@ fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
     }
     assert_eq!(named["fitness"]["version"], 3);
     assert_eq!(named["fitness"]["label"], "region");
-    // The label signal carries the engine's reading with chance at 0: max(0, 2 x AUC - 1) in parts per million
+    // The predictive signal carries the engine's reading with chance at 0: max(0, 2 x AUC - 1) in parts per million
     let signal = &named["fitness"]["label_signal"];
     let auc = signal["auc_ppm"].as_i64().expect("auc_ppm");
     assert_eq!(
