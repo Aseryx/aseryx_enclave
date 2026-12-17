@@ -132,7 +132,6 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
             "plaintextHash",
             "proof",
             "publicSignals",
-            "qualityNotes",
             "rulesHash",
             "rulesVersion",
             "tokenId",
@@ -214,8 +213,6 @@ fn engine_output_without_what_the_result_needs_is_refused() {
     let cases = [
         (vec!["witness", "rows"], Value::Null, "witness count"),
         (vec!["witness", "has_label_a"], json!(-1), "witness count"),
-        (vec!["quality", "flags"], json!("none"), "quality flags"),
-        (vec!["quality", "flags"], json!([1]), "quality flag"),
         (vec!["hashes", "label_hash"], json!(5), "label hash"),
     ];
     for (path, value, named) in cases {
