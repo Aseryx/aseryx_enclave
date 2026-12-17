@@ -376,7 +376,7 @@ fn run_on_disk(
         domain: domain(),
         memory_gb: 4,
         parallel_fetches: 3,
-        appraisal_circuit: "tabular_appraisal_r9",
+        appraisal_circuit: "tabular_appraisal_r10",
         metrics: &metrics,
     };
     let outcome = run_job(&services);

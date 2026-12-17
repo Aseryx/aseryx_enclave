@@ -494,7 +494,7 @@ fn run(
         domain: domain(),
         memory_gb: 4,
         parallel_fetches: 3,
-        appraisal_circuit: "tabular_appraisal_r9",
+        appraisal_circuit: "tabular_appraisal_r10",
         metrics: &metrics,
     };
     let outcome = run_job(&services);
@@ -583,7 +583,7 @@ fn an_appraisal_job_posts_a_signed_result() {
             result["kind"].as_str(),
             result["circuitName"].as_str()
         ),
-        (Some(JOB), Some("appraisal"), Some("tabular_appraisal_r9"))
+        (Some(JOB), Some("appraisal"), Some("tabular_appraisal_r10"))
     );
     assert_eq!(result["plaintextHash"], w.record.plaintext_hash.to_string());
     assert_eq!(
@@ -607,7 +607,7 @@ fn an_appraisal_job_posts_a_signed_result() {
         engine().label_hash(&label).expect("hash"),
         result["labelHash"].as_str().expect("label hash")
     );
-    assert_eq!(*w.proved.lock().expect("lock"), ["tabular_appraisal_r9"]);
+    assert_eq!(*w.proved.lock().expect("lock"), ["tabular_appraisal_r10"]);
     let released = w.released.lock().expect("lock").clone();
     assert_eq!(released.len(), 1);
     assert_eq!(

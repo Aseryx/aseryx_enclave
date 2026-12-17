@@ -21,7 +21,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 
 const PINS: &str = include_str!("../circuit-pins.json");
-const APPRAISAL: &str = "tabular_appraisal_r9";
+const APPRAISAL: &str = "tabular_appraisal_r10";
 const THRESHOLD: &str = "threshold_r2_c1";
 
 fn env_path(name: &str) -> PathBuf {
@@ -535,12 +535,12 @@ fn inputs_that_do_not_match_the_circuit_are_refused() {
 }
 
 /// The verification key hash of each production circuit row (`public.circuit.verification_key_hash`, read 2026-12-01
-/// for the threshold circuits and 2026-12-10 for `tabular_appraisal_r9`, circuit 20). The API hashes the raw bytes of
+/// for the threshold circuits and 2026-12-17 for `tabular_appraisal_r10`, circuit 21). The API hashes the raw bytes of
 /// `verification_key.json` with SHA-256, as the pins do.
 const PRODUCTION_ROWS: [(&str, &str); 6] = [
     (
-        "tabular_appraisal_r9",
-        "30a97ba87d26015723bb9a717e69db45f6dbae9af4393135a3fb24c104da3898",
+        "tabular_appraisal_r10",
+        "e83e6bb863bf764eb70203642ab1db177f2bf61c8536fa27cc0a4e2a6937422a",
     ),
     (
         "threshold_r2_c1",
