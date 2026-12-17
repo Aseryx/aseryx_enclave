@@ -594,7 +594,7 @@ fn an_appraisal_job_posts_a_signed_result() {
     assert_eq!(result["v"], 3);
     let fitness: Value =
         serde_json::from_str(result["fitness"].as_str().expect("fitness text")).expect("fitness");
-    assert_eq!(fitness["version"], 3);
+    assert_eq!(fitness["version"], 4);
     assert!(
         fitness["sample_key"]
             .as_str()

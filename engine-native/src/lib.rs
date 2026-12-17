@@ -330,7 +330,7 @@ impl Appraisal {
         unit_call(|err| unsafe { aseryx_appraisal_set_pass_two_budget(self.handle, bytes, err) })
     }
 
-    /// Names the column both layers take as the target: the label the score charges and the column layer 2 measures.
+    /// Names the column both layers take as the target: the label that readiness charges and the column layer 2 measures.
     /// Call it before pass 1 ends.
     ///
     /// # Errors
@@ -343,7 +343,7 @@ impl Appraisal {
         })
     }
 
-    /// Declines to name a target: the score is as without a choice, layer 2 measures nothing and the label says
+    /// Declines to name a target: readiness is as without a choice, layer 2 measures nothing and the label says
     /// `declined`. Call it before pass 1 ends.
     ///
     /// # Errors

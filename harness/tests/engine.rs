@@ -90,7 +90,7 @@ fn the_engine_reports_the_pinned_rules() {
             info.rules_version.as_str(),
             info.rules_hash.as_str()
         ),
-        ("0.20.1", "tabular", "tabular_0.14", "0.14.0", RULES_HASH)
+        ("0.21.0", "tabular", "tabular_0.14", "0.14.0", RULES_HASH)
     );
 }
 
@@ -200,13 +200,13 @@ fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
         assert_eq!(unnamed[part], plain[part], "{part}");
     }
     assert_eq!(unnamed["fitness"]["error"], "no label column");
-    for measure in ["label_signal", "strongest_column", "separation_flag"] {
+    for measure in ["predictive_signal", "strongest_column", "separation_flag"] {
         assert_eq!(unnamed["fitness"][measure], Value::Null, "{measure}");
     }
-    assert_eq!(named["fitness"]["version"], 3);
+    assert_eq!(named["fitness"]["version"], 4);
     assert_eq!(named["fitness"]["label"], "region");
     // The predictive signal carries the engine's reading with chance at 0: max(0, 2 x AUC - 1) in parts per million
-    let signal = &named["fitness"]["label_signal"];
+    let signal = &named["fitness"]["predictive_signal"];
     let auc = signal["auc_ppm"].as_i64().expect("auc_ppm");
     assert_eq!(
         signal["signal_ppm"].as_i64().expect("signal_ppm"),
@@ -242,7 +242,7 @@ fn a_declined_target_gives_the_no_label_column_block() {
     assert_eq!(declined["fitness"]["error"], "no label column");
     assert_eq!(declined["fitness"]["label"], Value::Null);
     assert_eq!(declined["fitness"]["sample_key"], "7");
-    for measure in ["label_signal", "strongest_column", "separation_flag"] {
+    for measure in ["predictive_signal", "strongest_column", "separation_flag"] {
         assert_eq!(declined["fitness"][measure], Value::Null, "{measure}");
     }
 }

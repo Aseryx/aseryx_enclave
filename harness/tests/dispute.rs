@@ -508,10 +508,10 @@ fn a_label_dispute_with_a_stored_fitness_block_carries_the_rerun() {
     let detected: Value =
         serde_json::from_str(&fitness_text(&detected).expect("block")).expect("json");
     assert_eq!(detected["error"], "no label column");
-    assert_eq!(detected["label_signal"], Value::Null);
+    assert_eq!(detected["predictive_signal"], Value::Null);
     let block: Value = serde_json::from_str(&expected).expect("json");
     assert_eq!(block["error"], Value::Null);
-    assert_ne!(block["label_signal"], Value::Null);
+    assert_ne!(block["predictive_signal"], Value::Null);
     assert_eq!(block["sample_key"], key.to_string());
     assert_eq!(block["label"], "region");
     assert!(signature_verifies(body));
