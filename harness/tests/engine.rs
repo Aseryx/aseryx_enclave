@@ -219,7 +219,7 @@ fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
     assert_ne!(named["hashes"]["label_hash"], plain["hashes"]["label_hash"]);
 }
 
-/// A declined target keeps the score of an unnamed one, records the decline in the label and gives the fitness block no
+/// A declined target keeps the readiness of an unnamed one, records the decline in the label and gives the fitness block no
 /// measures.
 #[test]
 fn a_declined_target_gives_the_no_label_column_block() {
