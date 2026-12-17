@@ -108,7 +108,7 @@ fn an_appraisal_result_has_exactly_the_agreed_fields() {
         &facts(),
         RULES_HASH,
         &engine,
-        "tabular_appraisal_r9",
+        "tabular_appraisal_r10",
         &proof(13),
         &envelope,
     )

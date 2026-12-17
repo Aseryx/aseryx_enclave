@@ -175,7 +175,7 @@ pub struct Services<'a> {
     pub memory_gb: u32,
     /// How many chunks to fetch at once.
     pub parallel_fetches: usize,
-    /// The name of the appraisal circuit, for example `tabular_appraisal_r9`.
+    /// The name of the appraisal circuit, for example `tabular_appraisal_r10`.
     pub appraisal_circuit: &'a str,
     /// Collects what the job costs, for the metrics posted with its result.
     pub metrics: &'a Recorder,
