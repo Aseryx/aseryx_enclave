@@ -13,7 +13,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 const RULES_HASH: &str =
-    "446853959943096835207128143533848616267187526827839981397548190560462213415";
+    "18903671469234956535291327330448132474957536457548874012886565229235798331";
 const WATCHDOG_CHILD: &str = "ENCLAVE_TEST_WATCHDOG_CHILD";
 
 fn env_path(name: &str) -> PathBuf {
@@ -90,11 +90,11 @@ fn the_engine_reports_the_pinned_rules() {
             info.rules_version.as_str(),
             info.rules_hash.as_str()
         ),
-        ("0.21.0", "tabular", "tabular_0.14", "0.14.0", RULES_HASH)
+        ("0.22.0", "tabular", "tabular_0.14", "0.14.1", RULES_HASH)
     );
 }
 
-/// Every golden appraises to its witness and to the score, band, factors and hashes the fixtures record.
+/// Every golden appraises to its witness and to the readiness, band, factors and hashes the fixtures record.
 #[test]
 fn every_golden_appraises_to_its_witness_and_recorded_values() {
     let module = module();
@@ -125,10 +125,13 @@ fn every_golden_appraises_to_its_witness_and_recorded_values() {
             .expect("witness")
             .remove("rules_hash");
         assert_eq!(got, recorded, "{name} witness");
-        assert_eq!(result["quality"]["score"], want["score"], "{name} score");
-        assert_eq!(result["quality"]["band"], want["band"], "{name} band");
         assert_eq!(
-            result["quality"]["factors"], want["factors"],
+            result["readiness"]["value"], want["readiness"],
+            "{name} readiness"
+        );
+        assert_eq!(result["readiness"]["band"], want["band"], "{name} band");
+        assert_eq!(
+            result["readiness"]["factors"], want["factors"],
             "{name} factors"
         );
         for hash in ["plaintext_hash", "label_hash", "schema_hash"] {
@@ -196,7 +199,7 @@ fn a_named_target_adds_the_layer_two_reading_and_is_the_label() {
     assert_eq!(named_readings, plain_readings + 1);
     let (plain, unnamed, named) = (json(&plain), json(&unnamed), json(&named));
     assert_eq!(plain.get("fitness"), None);
-    for part in ["witness", "hashes", "quality", "label"] {
+    for part in ["witness", "hashes", "readiness", "label"] {
         assert_eq!(unnamed[part], plain[part], "{part}");
     }
     assert_eq!(unnamed["fitness"]["error"], "no label column");
@@ -230,7 +233,7 @@ fn a_declined_target_gives_the_no_label_column_block() {
     };
     let unnamed = appraise(Target::Detected);
     let declined = appraise(Target::Declined);
-    assert_eq!(declined["quality"], unnamed["quality"]);
+    assert_eq!(declined["readiness"], unnamed["readiness"]);
     for hash in ["plaintext_hash", "schema_hash", "rules_hash"] {
         assert_eq!(declined["hashes"][hash], unnamed["hashes"][hash], "{hash}");
     }

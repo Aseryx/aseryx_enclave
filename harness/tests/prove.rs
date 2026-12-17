@@ -226,7 +226,7 @@ fn an_appraisal_proof_verifies_and_carries_the_engines_values() {
     assert!(verifies(APPRAISAL, &proof.text, &proof.public_signals));
     assert_eq!(
         proof.public_signals[0],
-        appraisal["quality"]["score"].to_string()
+        appraisal["readiness"]["value"].to_string()
     );
     assert_eq!(
         proof.public_signals[8],
