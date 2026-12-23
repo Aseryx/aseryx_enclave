@@ -1,4 +1,4 @@
-# aseryx_enclave
+# Aseryx Enclave
 
 The workload that Aseryx runs inside an AMD SEV-SNP confidential container on Azure Container
 Instances. It computes appraisals, threshold answers and dispute checks over a dataset's decrypted
