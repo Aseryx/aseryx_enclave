@@ -37,14 +37,14 @@ own proof against the verification key.
 - WHEN a file differs from its pin
 - THEN nothing is proved
 
-### Requirement: An appraisal carries both layers
+### Requirement: An assessment carries both layers
 
-An appraisal SHALL give readiness, the label, the hashes, the proof and predictive
+An assessment SHALL give readiness, the label, the hashes, the proof and predictive
 signal on a sample key the job draws at random.
 
 #### Scenario: Two jobs
 
-- WHEN two appraisals run
+- WHEN two assessments run
 - THEN their sample keys differ
 
 #### Scenario: Refused target
