@@ -13,15 +13,19 @@ engine asks: for the texts a deployer could try, is the text allowed? It fails u
   its value followed by text that would satisfy another rule (the platform's, or the memory rule's);
 - ENCLAVE_MEMORY_GB is allowed with the whole numbers 1 to 32 and no other text, and no other variable is allowed by its
   rule (X=ENCLAVE_MEMORY_GB=4, ENCLAVE_API_URL=<value>?ENCLAVE_MEMORY_GB=4, LD_PRELOAD=/a:ENCLAVE_MEMORY_GB=4);
-- the workload allows no exec and no stdio, and the engine pin in its environment is the hash of the engine library.
+- no container allows exec or stdio, and the policy allows no runtime logging and no stack dumps;
+- the engine pin in the workload's environment is the hash of the engine library.
 """
 import json
+import pathlib
 import re
 import sys
 
 from policy_patterns import anchored, is_anchored
 
 WORKLOAD = "enclave-workload"
+# The settings of the whole policy that must read false
+CLOSED_SETTINGS = ["allow_dump_stacks", "allow_runtime_logging"]
 MEMORY = "ENCLAVE_MEMORY_GB"
 MEMORY_PATTERN = "^(?:ENCLAVE_MEMORY_GB=([1-9]|[12][0-9]|3[0-2]))$"
 # The environment variables the platform sets, as confcom writes them: the text each rule is built from
@@ -127,11 +131,12 @@ def self_test() -> int:
 
 def main(policy_path: str, template_path: str, engine_path: str) -> int:
     problems = []
-    all_containers = containers(open(policy_path).read())
+    rego = pathlib.Path(policy_path).read_text()
+    all_containers = containers(rego)
     workload = next((c for c in all_containers if c["name"] == WORKLOAD), None)
     if workload is None:
         raise SystemExit(f"the policy has no container named {WORKLOAD}")
-    template = json.load(open(template_path))
+    template = json.loads(pathlib.Path(template_path).read_text())
     declared = next(
         c["properties"]["environmentVariables"]
         for c in template["resources"][0]["properties"]["containers"]
@@ -139,21 +144,23 @@ def main(policy_path: str, template_path: str, engine_path: str) -> int:
     )
     expected = {e["name"]: e["value"] for e in declared}
 
+    lines = rego.splitlines()
+    problems += [f"{setting} is not false" for setting in CLOSED_SETTINGS if f"{setting} := false" not in lines]
     for container in all_containers:
+        if container["exec_processes"]:
+            problems.append(f"{container['name']}: exec is allowed")
+        if container["allow_stdio_access"]:
+            problems.append(f"{container['name']}: stdio is allowed")
         for rule in container["env_rules"]:
             if rule["strategy"] == "re2" and not is_anchored(rule["pattern"]):
                 problems.append(f"{container['name']}: a regular expression rule that is not wrapped and anchored: {rule['pattern']}")
-    if workload["exec_processes"]:
-        problems.append("the workload allows exec")
-    if workload["allow_stdio_access"]:
-        problems.append("the workload allows stdio")
     problems += check_rules(workload["env_rules"], expected)
     if not any(r["pattern"] == MEMORY_PATTERN and r["strategy"] == "re2" for r in workload["env_rules"]):
         problems.append(f"the memory rule is not exactly {MEMORY_PATTERN}")
     if [n for n in expected if n.startswith("ENCLAVE_")] != [n for n in expected]:
         problems.append("the template has an environment variable that is not ENCLAVE_*")
 
-    pin = open(engine_path).read().split()[0]
+    pin = pathlib.Path(engine_path).read_text().split()[0]
     if expected.get("ENCLAVE_ENGINE_SHA256") != "0x" + pin:
         problems.append("ENCLAVE_ENGINE_SHA256 is not the hash of the engine library in the image")
     if not re.fullmatch(r"0x[0-9a-f]{64}", expected.get("ENCLAVE_ENGINE_SHA256", "")):
