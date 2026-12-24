@@ -1,7 +1,7 @@
 # Aseryx Enclave
 
 The workload that Aseryx runs inside an AMD SEV-SNP confidential container on Azure Container
-Instances. It computes assessments, threshold answers and dispute checks over a dataset's decrypted
+Instances. It computes Aseryx Dataset Assessments, threshold answers and dispute checks over a dataset's decrypted
 bytes without any operator, Aseryx included, being able to read them. One container runs one job and
 exits.
 
