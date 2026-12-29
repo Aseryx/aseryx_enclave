@@ -39,3 +39,8 @@ target.
 
 - What the workload must do: [`specs/`](specs/)
 - The steps of a job, job kinds, consent, settings, image and release: [`WORKLOAD.md`](WORKLOAD.md)
+
+## License
+
+This code is public so that anyone can inspect it. Copyright Aseryx. All rights reserved. No license is
+given to use, copy, change or distribute it.
