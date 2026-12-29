@@ -44,3 +44,6 @@ target.
 
 This code is public so that anyone can inspect it. Copyright Aseryx. All rights reserved. No license is
 given to use, copy, change or distribute it.
+
+Code adapted from other projects is marked in its file and keeps its own license. The license of `ark-circom` is
+[`licenses/ark-circom/LICENSE-MIT`](licenses/ark-circom/LICENSE-MIT).
