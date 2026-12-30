@@ -9,7 +9,7 @@ all-features = true
 
 [advisories]
 unmaintained = "all"
-yanked = "warn"
+yanked = "deny"
 unused-ignored-advisory = "deny"
 ignore = [
     { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 (timing): tests only, through ark-circom. Remove when ark-circom no longer pulls it." },
