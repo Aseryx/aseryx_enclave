@@ -6,7 +6,7 @@ CARGO ?= cargo
 export ENCLAVE_CIRCUITS ?= $(abspath .cache/circuits)
 export ENCLAVE_TABULAR_FIXTURES ?= $(abspath harness/tests/tabular)
 
-.PHONY: help fmt fmt-check clippy circuits test doc policy-tests secrets check
+.PHONY: help fmt fmt-check clippy circuits test doc policy-tests deny secrets check
 
 help: ## List the targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*## /\t/'
@@ -33,6 +33,9 @@ policy-tests: ## Test the policy anchoring and the policy checker
 	python3 -m unittest discover -s scripts -p 'test_*.py'
 	python3 scripts/check-policy.py --self-test
 
+deny: ## Check Cargo.lock against the RustSec advisories (deny.toml)
+	$(CARGO) deny --locked check advisories
+
 secrets: ## Scan the working tree (tracked and untracked files that are not ignored) and the git history for secrets
 	gitleaks git --no-banner --redact --config .gitleaks.toml .
 	rm -rf target/secrets-scan && mkdir -p target/secrets-scan
@@ -40,4 +43,4 @@ secrets: ## Scan the working tree (tracked and untracked files that are not igno
 	cd target/secrets-scan && gitleaks dir --no-banner --redact --config ../../.gitleaks.toml .
 	rm -rf target/secrets-scan
 
-check: fmt-check clippy test doc policy-tests secrets ## Run every gate
+check: fmt-check clippy test doc policy-tests deny secrets ## Run every gate
