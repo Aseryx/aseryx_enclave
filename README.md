@@ -10,7 +10,8 @@ This repository is public so anyone can inspect the code the owner consents to.
 ## Setup
 
 Requirements: Rust 1.97.1 (the version the `Dockerfile` builds with), `jq` and `curl` for the
-circuit download, Python 3 for the policy tests and gitleaks for the secret scan.
+circuit download, Python 3 for the policy tests, cargo-deny 0.20.2 for the advisory check and gitleaks
+for the secret scan.
 
 ```bash
 git clone https://github.com/Aseryx/aseryx_enclave.git
@@ -32,8 +33,8 @@ The workload runs only inside its container group, with the settings its policy 
 ## Checks
 
 `make check` runs format, clippy with warnings as errors, the tests against the pinned circuits and
-the engine goldens, the docs build, the policy tests and a secret scan. `make help` lists each
-target.
+the engine goldens, the docs build, the policy tests, the advisory check (`deny.toml`) and a secret
+scan. `make help` lists each target.
 
 ## Documentation
 

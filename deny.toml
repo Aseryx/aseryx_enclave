@@ -1,0 +1,21 @@
+# What `make deny` and the deny workflow check: the RustSec advisories against every crate in Cargo.lock, including
+# development dependencies, on every target.
+#
+# Each ignore names one advisory, says why it is accepted and what would remove it. An ignore that no longer matches
+# anything fails the check, so it is taken out with the update that fixes it.
+
+[graph]
+all-features = true
+
+[advisories]
+unmaintained = "all"
+yanked = "warn"
+unused-ignored-advisory = "deny"
+ignore = [
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5 (timing): tests only, through ark-circom. Remove when ark-circom no longer pulls it." },
+    { id = "RUSTSEC-2026-0344", reason = "ruzstd 0.5 (memory exhaustion): tests only, through wasmer, which decodes no untrusted input here. Remove when wasmer takes ruzstd 0.9.1 or later." },
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained: tests only, through ark-circom. Remove when ark-circom drops it." },
+    { id = "RUSTSEC-2024-0436", reason = "paste is unmaintained: tests only, through wasmer. Remove when wasmer drops it." },
+    { id = "RUSTSEC-2026-0173", reason = "proc-macro-error2 is unmaintained: tests only, through wasmer. Remove when wasmer drops it." },
+    { id = "RUSTSEC-2024-0388", reason = "derivative is unmaintained: a macro that runs at build time, under ark-crypto-primitives (ark-groth16). Remove when the arkworks crates drop it." },
+]
